@@ -134,11 +134,11 @@
     .qr-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
     .qr-options select, .qr-options input { margin: 4px 0 0; padding: 8px 10px; font-size: 13px; }
     .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
-    .qr-label-card { background: #ffffff; border: 1px dashed #94a3b8; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; min-height: 115px; }
+    .qr-label-card { background: #ffffff; border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 155px; text-align: center; }
     .qr-code-box { display: flex; justify-content: center; align-items: center; flex: 0 0 auto; }
-    .qr-label-info { text-align: left; min-width: 0; }
+    .qr-label-info { text-align: center; min-width: 0; }
     .qr-id-text { font-weight: bold; font-size: 12px; color: #0f172a; word-break: break-all; }
-    .qr-sub-text { font-size: 11px; color: #64748b; margin-top: 3px; }
+    .qr-sub-text { font-size: 11px; color: #64748b; margin-top: 2px; }
 
     .scan-row { display: flex; gap: 8px; align-items: center; }
     .scan-row input { margin: 6px 0 12px; flex: 1; }
@@ -190,12 +190,13 @@
       .container, .panel { width: 8cm !important; max-width: 8cm !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; background: #ffffff !important; }
       .panel > h3 { display: none !important; }
       .qr-grid { display: block !important; margin: 0 !important; padding: 0 !important; }
-      .qr-label-card { width: 8cm !important; height: 4.5cm !important; padding: 0.25cm 0.3cm !important; border: none !important; border-radius: 0 !important; display: flex !important; align-items: center !important; gap: 0.3cm !important; page-break-after: always !important; break-after: page !important; }
+      .qr-label-card { width: 8cm !important; height: 4.5cm !important; padding: 0.2cm !important; border: none !important; border-radius: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 0.12cm !important; text-align: center !important; page-break-after: always !important; break-after: page !important; }
       .qr-label-card:last-child { page-break-after: auto !important; break-after: auto !important; }
-      .qr-code-box { width: 3.6cm !important; height: 3.6cm !important; flex: 0 0 3.6cm !important; }
-      .qr-code-box img, .qr-code-box canvas { width: 3.6cm !important; height: 3.6cm !important; }
-      .qr-id-text { font-size: 11pt !important; }
-      .qr-sub-text { font-size: 8.5pt !important; }
+      .qr-code-box { width: 2.9cm !important; height: 2.9cm !important; flex: 0 0 2.9cm !important; }
+      .qr-code-box img, .qr-code-box canvas { width: 2.9cm !important; height: 2.9cm !important; }
+      .qr-label-info { text-align: center !important; }
+      .qr-id-text { font-size: 10pt !important; }
+      .qr-sub-text { font-size: 8pt !important; margin-top: 1px !important; }
     }
   </style>
 </head>
@@ -871,7 +872,7 @@
       const info = document.createElement("div"); info.className = "qr-label-info";
       info.innerHTML = `<div class="qr-id-text">${esc(id)}</div><div class="qr-sub-text">1 ID = 1 PCS • 4.5x8cm</div>`;
       card.appendChild(qrBox); card.appendChild(info); grid.appendChild(card);
-      new QRCode(qrBox, { text: id, width: 112, height: 112 });
+      new QRCode(qrBox, { text: id, width: 120, height: 120 });
     });
   }
 
@@ -913,9 +914,9 @@
       `GAP ${gap}`,
       `DIRECTION ${dir}`,
       "CLS",
-      `QRCODE 36,44,L,7,A,0,M2,S7,"${safeId}"`,
-      `TEXT 330,110,"3",0,1,1,"${safeId}"`,
-      `TEXT 330,165,"2",0,1,1,"1 ID = 1 PCS"`,
+      `QRCODE 200,16,L,9,A,0,M2,S7,"${safeId}"`,
+      `TEXT 155,275,"3",0,1,1,"${safeId}"`,
+      `TEXT 235,310,"2",0,1,1,"1 ID = 1 PCS"`,
       "PRINT 1,1",
       ""
     ].join("\r\n");
