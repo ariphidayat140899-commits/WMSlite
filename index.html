@@ -131,6 +131,8 @@
     #suggestions { margin: -4px 0 12px; font-size: 12px; color: var(--muted); }
 
     .qr-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .qr-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
+    .qr-options select, .qr-options input { margin: 4px 0 0; padding: 8px 10px; font-size: 13px; }
     .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
     .qr-label-card { background: #ffffff; border: 1px dashed #94a3b8; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; min-height: 115px; }
     .qr-code-box { display: flex; justify-content: center; align-items: center; flex: 0 0 auto; }
@@ -176,7 +178,7 @@
       .cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .card, .panel { padding: 12px 14px; border-radius: 12px; }
       .card .pill, .card .card-sub { display: none; }
-      .form-grid { grid-template-columns: 1fr; gap: 0; }
+      .form-grid, .qr-options { grid-template-columns: 1fr; gap: 0; }
       .stock-search { width: 100%; }
       .chart-box { height: 205px; }
     }
@@ -322,13 +324,37 @@
 
   <section id="qr_pallet" class="hidden">
     <div class="panel no-print">
-      <h3>Generator QR ID Pallet (1 ID = 1 Pcs &bull; Label 4.5cm x 8cm)</h3>
+      <h3>Generator QR ID Pallet (1 ID = 1 Pcs &bull; Kassen DT-369 4.5cm x 8cm)</h3>
       <label for="qrJumlah">Jumlah ID Pallet yang Dibuat</label>
       <input id="qrJumlah" type="number" min="1" max="200" value="10">
+
+      <div class="qr-options">
+        <div>
+          <label for="tsplMode">Jalur Print</label>
+          <select id="tsplMode">
+            <option value="auto" selected>Auto (BLE -> RawBT -> Print)</option>
+            <option value="rawbt">RawBT Android (TSPL)</option>
+            <option value="ble">BLE TSPL Saja</option>
+            <option value="browser">Dialog Print Browser</option>
+          </select>
+        </div>
+        <div>
+          <label for="tsplDirection">Arah TSPL</label>
+          <select id="tsplDirection">
+            <option value="1" selected>Normal (1)</option>
+            <option value="0">Terbalik (0)</option>
+          </select>
+        </div>
+        <div>
+          <label for="tsplGap">Gap Label (mm)</label>
+          <input id="tsplGap" type="text" value="2 mm, 0 mm">
+        </div>
+      </div>
+
       <div class="qr-toolbar">
         <button id="btnGenQr" onclick="generateQrPallets()">Generate QR Pallet</button>
         <button type="button" class="btn-ghost" onclick="connectBluetoothPrinter()">Connect Bluetooth</button>
-        <button type="button" class="btn-ghost" onclick="printQrLabels()">Print Label (4.5x8cm)</button>
+        <button type="button" id="btnPrintQr" onclick="printQrLabels()">Print Label (4.5x8cm)</button>
       </div>
       <div class="helper-note" id="btPrinterStatus">Status Bluetooth: Belum terhubung.</div>
     </div>
@@ -428,7 +454,6 @@
 </div>
 
 <script>
-  // Ganti dengan URL Web App Apps Script Anda
   const API_URL = "https://script.google.com/macros/s/AKfycbzR3IlxuB0odQgero4hOwTIPf_iOPfB7n-Jb_JbtLYmHuAqM3lViYepxXX1Ma7J1R4/exec";
 
   const ROLE_MENUS = {
@@ -852,37 +877,121 @@
 
   async function connectBluetoothPrinter() {
     const statusEl = document.getElementById("btPrinterStatus");
-    if (!navigator.bluetooth) { statusEl.textContent = "Status Bluetooth: Web Bluetooth tidak didukung di browser ini."; return; }
+    if (!navigator.bluetooth) {
+      statusEl.textContent = "Status Bluetooth: Web Bluetooth tidak didukung di browser ini (gunakan jalur RawBT di Android).";
+      return;
+    }
     try {
-      btDevice = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb", "e7810a71-73ae-499d-8c15-faa9aef0c3f2", "49535343-fe7d-4ae5-8fa9-9fafd205e455"] });
+      btDevice = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [
+          "000018f0-0000-1000-8000-00805f9b34fb",
+          "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+          "49535343-fe7d-4ae5-8fa9-9fafd205e455"
+        ]
+      });
       const server = await btDevice.gatt.connect();
       btWriteChar = null;
       for (const s of await server.getPrimaryServices()) {
         const c = (await s.getCharacteristics()).find(x => x.properties.write || x.properties.writeWithoutResponse);
         if (c) { btWriteChar = c; break; }
       }
-      statusEl.textContent = btWriteChar ? "Status Bluetooth: Terhubung ke " + (btDevice.name || "Printer BLE") : "Status Bluetooth: Karakteristik tulis BLE tidak ditemukan.";
+      statusEl.textContent = btWriteChar
+        ? "Status Bluetooth: Terhubung ke " + (btDevice.name || "Printer BLE") + " (siap kirim TSPL)."
+        : "Status Bluetooth: Karakteristik tulis BLE tidak ditemukan.";
     } catch (err) {
-      statusEl.textContent = "Status Bluetooth: Gagal (" + (err?.message || err) + ").";
+      statusEl.textContent = "Status Bluetooth: Gagal (" + (err?.message || err) + "). Jika pakai Bluetooth Classic, pilih RawBT.";
     }
   }
 
+  function buildTsplLabel(palletId) {
+    const safeId = String(palletId || "").replace(/"/g, "");
+    const dir = String(document.getElementById("tsplDirection")?.value || "1");
+    const gap = String(document.getElementById("tsplGap")?.value || "2 mm, 0 mm").trim() || "2 mm, 0 mm";
+    return [
+      "SIZE 80 mm, 45 mm",
+      `GAP ${gap}`,
+      `DIRECTION ${dir}`,
+      "CLS",
+      `QRCODE 36,44,L,7,A,0,M2,S7,"${safeId}"`,
+      `TEXT 330,110,"3",0,1,1,"${safeId}"`,
+      `TEXT 330,165,"2",0,1,1,"1 ID = 1 PCS"`,
+      "PRINT 1,1",
+      ""
+    ].join("\r\n");
+  }
+
+  async function sendTsplBle(tsplBatch) {
+    if (!btWriteChar) throw new Error("BLE belum terhubung.");
+    const enc = new TextEncoder();
+    const data = enc.encode(tsplBatch);
+    for (let i = 0; i < data.length; i += 120) {
+      const chunk = data.slice(i, i + 120);
+      if (btWriteChar.properties.writeWithoutResponse) {
+        await btWriteChar.writeValueWithoutResponse(chunk);
+      } else {
+        await btWriteChar.writeValue(chunk);
+      }
+    }
+  }
+
+  function printViaRawBt(tsplBatch) {
+    const bytes = new TextEncoder().encode(tsplBatch);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const base64 = btoa(bin);
+    const intentUrl = `intent:base64,${base64}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+    window.location.href = intentUrl;
+  }
+
   async function printQrLabels() {
-    if (!lastGeneratedPalletIds.length) { notify("Generate QR ID Pallet terlebih dahulu.", true); return; }
+    if (!lastGeneratedPalletIds.length) {
+      notify("Generate QR ID Pallet terlebih dahulu.", true);
+      return;
+    }
+
+    const mode = String(document.getElementById("tsplMode")?.value || "auto");
+    const tsplBatch = lastGeneratedPalletIds.map(buildTsplLabel).join("\r\n");
+    const isAndroid = /Android/i.test(navigator.userAgent);
+
+    if (mode === "browser") {
+      window.print();
+      return;
+    }
+
+    if (mode === "rawbt") {
+      if (!isAndroid) {
+        notify("RawBT hanya berjalan di perangkat Android; membuka dialog print.", true);
+        window.print();
+        return;
+      }
+      notify("Mengirim data TSPL ke RawBT...");
+      printViaRawBt(tsplBatch);
+      return;
+    }
+
     if (btWriteChar) {
       try {
-        const enc = new TextEncoder();
-        for (const id of lastGeneratedPalletIds) {
-          const data = enc.encode(`PALLET ID: ${id}\nQTY: 1 PCS | 4.5x8cm\n------------------------\n\n`);
-          for (let i = 0; i < data.length; i += 120) {
-            const chunk = data.slice(i, i + 120);
-            btWriteChar.properties.writeWithoutResponse ? await btWriteChar.writeValueWithoutResponse(chunk) : await btWriteChar.writeValue(chunk);
-          }
-        }
-        notify("Label dikirim ke printer Bluetooth.");
+        await sendTsplBle(tsplBatch);
+        notify("Label TSPL berhasil dikirim ke printer BLE.");
         return;
-      } catch (e) {}
+      } catch (err) {
+        if (mode === "ble") {
+          notify("Kirim BLE gagal: " + (err?.message || err), true);
+          return;
+        }
+      }
+    } else if (mode === "ble") {
+      notify("Hubungkan printer BLE terlebih dahulu lewat Connect Bluetooth.", true);
+      return;
     }
+
+    if (isAndroid) {
+      notify("BLE tidak aktif, mengirim TSPL ke RawBT...");
+      printViaRawBt(tsplBatch);
+      return;
+    }
+
     window.print();
   }
 
