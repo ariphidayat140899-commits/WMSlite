@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WMS Smart Warehouse</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
@@ -17,10 +17,20 @@
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
     }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-    html, body { max-width: 100%; overflow-x: hidden; }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
 
     body {
       margin: 0;
@@ -46,33 +56,111 @@
       z-index: 100;
     }
 
-    .header-inner { max-width: 1400px; margin: auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .header-inner {
+      max-width: 1400px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
     header h2 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
     header small { color: #cbd5e1; font-size: 13px; display: block; margin-top: 2px; }
+
     .header-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .header-badge { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #e2e8f0; }
-    .btn-logout { background: rgba(220, 38, 38, 0.9); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.2); padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: bold; cursor: pointer; }
+
+    .header-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .btn-logout {
+      background: rgba(220, 38, 38, 0.9);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
     .btn-logout:hover { background: #b91c1c; }
 
-    .login-wrap { min-height: calc(100vh - 84px); display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
-    .login-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22); }
+    .login-wrap {
+      min-height: calc(100vh - 84px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);
+    }
+
     .login-card h3 { margin: 0 0 6px; font-size: 20px; color: var(--navy); }
     .login-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
     .login-btn { width: 100%; margin-top: 4px; padding: 12px 16px; }
-    .demo-box { margin-top: 16px; padding: 12px 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+    .demo-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
     .demo-box strong { color: var(--text); }
 
     .container { padding: 20px 24px 36px; max-width: 1400px; margin: auto; }
     .nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    button { border: 0; padding: 11px 16px; border-radius: 10px; background: var(--blue); color: #ffffff; font-weight: bold; font-size: 13px; cursor: pointer; transition: background 0.15s ease, opacity 0.15s ease; }
+
+    button {
+      border: 0;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
     button:hover:not(:disabled) { opacity: 0.92; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-ok { background: var(--ok); padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-danger { background: var(--danger); padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+
     .nav button { background: rgba(30, 41, 59, 0.9); font-weight: 600; }
     .nav button.active { background: var(--blue); box-shadow: 0 2px 8px rgba(29, 78, 216, 0.35); }
 
-    .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
     .section-head h3 { margin: 0; font-size: 18px; color: #ffffff; text-shadow: 0 1px 3px rgba(15, 23, 42, 0.45); }
+
     .btn-ghost { background: #ffffff; color: var(--text); border: 1px solid #cbd5e1; padding: 8px 13px; font-size: 12px; }
+    .btn-ghost:hover:not(:disabled) { background: #f8fafc; }
 
     .tf-group { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 8px; gap: 3px; }
     .tf-btn { background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; }
@@ -81,11 +169,19 @@
     .chart-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; font-weight: bold; color: var(--text); margin-bottom: 10px; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
     .chart-box { position: relative; width: 100%; height: 310px; }
     canvas#movementChart { width: 100%; height: 100%; display: block; }
 
     .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 18px; }
-    .card, .panel { background: var(--surface); padding: 18px 20px; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12); }
+    .card, .panel {
+      background: var(--surface);
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
     .pill { font-size: 11px; font-weight: bold; text-transform: none; letter-spacing: 0; padding: 3px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); white-space: nowrap; }
     .card strong { display: block; font-size: 28px; margin-top: 8px; color: var(--text); }
@@ -123,7 +219,15 @@
     .status-warn { background: #fef3c7; color: #92400e; }
     .status-full { background: #fee2e2; color: #991b1b; }
 
-    input, select { width: 100%; padding: 11px 12px; margin: 6px 0 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: #ffffff; font-size: 14px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      margin: 6px 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      font-size: 14px;
+    }
     input[readonly] { background: #f1f5f9; color: #475569; }
     label { font-size: 12.5px; font-weight: bold; color: #334155; }
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -131,14 +235,12 @@
     #suggestions { margin: -4px 0 12px; font-size: 12px; color: var(--muted); }
 
     .qr-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .qr-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
-    .qr-options select, .qr-options input { margin: 4px 0 0; padding: 8px 10px; font-size: 13px; }
     .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
-    .qr-label-card { background: #ffffff; border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 155px; text-align: center; }
+    .qr-label-card { background: #ffffff; border: 1px dashed #94a3b8; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; min-height: 115px; }
     .qr-code-box { display: flex; justify-content: center; align-items: center; flex: 0 0 auto; }
-    .qr-label-info { text-align: center; min-width: 0; }
+    .qr-label-info { text-align: left; min-width: 0; }
     .qr-id-text { font-weight: bold; font-size: 12px; color: #0f172a; word-break: break-all; }
-    .qr-sub-text { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .qr-sub-text { font-size: 11px; color: #64748b; margin-top: 3px; }
 
     .scan-row { display: flex; gap: 8px; align-items: center; }
     .scan-row input { margin: 6px 0 12px; flex: 1; }
@@ -157,6 +259,8 @@
     #message { margin: 0 0 14px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; }
     #message:empty { display: none; }
 
+    .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
     @media (max-width: 1024px) {
       .container { padding: 16px 18px 30px; }
       .cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -170,38 +274,32 @@
       .header-inner { flex-wrap: nowrap; gap: 8px; }
       header small, #lastSync { display: none; }
       header h2 { font-size: 15px; letter-spacing: 0.2px; white-space: nowrap; }
+      .header-right { width: auto; flex-wrap: nowrap; gap: 6px; }
       .header-badge { padding: 4px 8px; font-size: 10.5px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .btn-logout { padding: 4px 9px; font-size: 10.5px; }
       .container { padding: 10px 12px 28px; }
       .nav { flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-bottom: 12px; }
       .nav button { flex: 0 0 auto; padding: 8px 12px; font-size: 12px; border-radius: 999px; white-space: nowrap; }
-      .cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .card, .panel { padding: 12px 14px; border-radius: 12px; }
+      .cards { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+      .card, .panel { padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; }
       .card .pill, .card .card-sub { display: none; }
-      .form-grid, .qr-options { grid-template-columns: 1fr; gap: 0; }
-      .stock-search { width: 100%; }
+      .card strong { font-size: 21px; margin-top: 6px; }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
       .chart-box { height: 205px; }
+      .stock-search { width: 100%; }
     }
 
     @page { size: 8cm 4.5cm; margin: 0; }
     @media print {
       html, body { width: 8cm !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
       header, .nav, #message, .no-print, .section-head { display: none !important; }
-      .container, .panel { width: 8cm !important; max-width: 8cm !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; background: #ffffff !important; }
-      .panel > h3 { display: none !important; }
-      .qr-grid { display: block !important; margin: 0 !important; padding: 0 !important; }
-      .qr-label-card { width: 8cm !important; height: 4.5cm !important; padding: 0.2cm !important; border: none !important; border-radius: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 0.12cm !important; text-align: center !important; page-break-after: always !important; break-after: page !important; }
-      .qr-label-card:last-child { page-break-after: auto !important; break-after: auto !important; }
-      .qr-code-box { width: 2.9cm !important; height: 2.9cm !important; flex: 0 0 2.9cm !important; }
-      .qr-code-box img, .qr-code-box canvas { width: 2.9cm !important; height: 2.9cm !important; }
-      .qr-label-info { text-align: center !important; }
-      .qr-id-text { font-size: 10pt !important; }
-      .qr-sub-text { font-size: 8pt !important; margin-top: 1px !important; }
+      .qr-label-card { width: 8cm !important; height: 4.5cm !important; page-break-after: always !important; break-after: page !important; }
     }
   </style>
 </head>
 
 <body>
+
 <header>
   <div class="header-inner">
     <div>
@@ -216,30 +314,40 @@
   </div>
 </header>
 
+<!-- LOGIN -->
 <div id="loginScreen" class="login-wrap">
   <div class="login-card">
     <h3>Login WMS Smart Warehouse</h3>
     <p>Masuk sesuai role untuk membuka menu yang diizinkan.</p>
+
     <div id="loginMessage" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:8px; font-size:13px;"></div>
+
     <label for="loginUsername">Username</label>
     <input id="loginUsername" placeholder="Contoh: admin / checker / visitor" onkeydown="if(event.key==='Enter') submitLogin()">
+
     <label for="loginPassword">Password</label>
     <input id="loginPassword" type="password" placeholder="Masukkan password" onkeydown="if(event.key==='Enter') submitLogin()">
+
     <button class="login-btn" id="loginBtn" onclick="submitLogin()">Masuk</button>
+
     <div class="demo-box">
       <strong>Akun Bawaan (Password: 123):</strong><br>
-      &bull; <strong>admin</strong>: Semua menu<br>
-      &bull; <strong>checker</strong>: QR ID Pallet, Inbound, Outbound, Mutasi &amp; Stock Balance<br>
+      &bull; <strong>admin</strong>: Dashboard, Barang, Lokasi, PO/DO, QR Pallet, Transaksi &amp; Stock<br>
+      &bull; <strong>checker</strong>: Tugas Checker, QR Pallet, Transaksi &amp; Stock<br>
       &bull; <strong>visitor</strong>: Dashboard &amp; Stock Balance
     </div>
   </div>
 </div>
 
+<!-- APLIKASI UTAMA -->
 <div class="container hidden" id="appShell">
+
   <div class="nav">
     <button id="nav-dashboard" onclick="showPage('dashboard')">Dashboard</button>
     <button id="nav-barang" onclick="showPage('barang')">Master Barang</button>
     <button id="nav-lokasi" onclick="showPage('lokasi')">Master Lokasi</button>
+    <button id="nav-po_do" onclick="showPage('po_do')">PO / DO</button>
+    <button id="nav-checker_task" onclick="showPage('checker_task')">Tugas Checker</button>
     <button id="nav-qr_pallet" onclick="showPage('qr_pallet')">QR ID Pallet</button>
     <button id="nav-inbound" onclick="showPage('inbound')">Inbound</button>
     <button id="nav-outbound" onclick="showPage('outbound')">Outbound</button>
@@ -249,6 +357,7 @@
 
   <div id="message"></div>
 
+  <!-- DASHBOARD -->
   <section id="dashboard" class="hidden">
     <div class="section-head">
       <h3>Dashboard Warehouse</h3>
@@ -256,10 +365,26 @@
     </div>
 
     <div class="cards">
-      <div class="card"><div class="card-top"><span>Total SKU</span><span class="pill">Master</span></div><strong id="totalSKU">0</strong><div class="card-sub">Item barang terdaftar aktif</div></div>
-      <div class="card"><div class="card-top"><span>Total Lokasi</span><span class="pill">Rak / Area</span></div><strong id="totalLokasi">0</strong><div class="card-sub">Titik penyimpanan gudang</div></div>
-      <div class="card"><div class="card-top"><span>Total Stock</span><span class="pill">On-Hand</span></div><strong id="totalQty">0</strong><div class="card-sub">Akumulasi unit seluruh lokasi</div></div>
-      <div class="card"><div class="card-top"><span>Total CBM</span><span class="pill">Volume</span></div><strong id="totalCBM">0.000</strong><div class="card-sub">Total volume stok terpakai (m&sup3;)</div></div>
+      <div class="card">
+        <div class="card-top"><span>Total SKU</span><span class="pill">Master</span></div>
+        <strong id="totalSKU">0</strong>
+        <div class="card-sub">Item barang terdaftar aktif</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span>Total Lokasi</span><span class="pill">Rak / Area</span></div>
+        <strong id="totalLokasi">0</strong>
+        <div class="card-sub">Titik penyimpanan gudang</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span>Total Stock</span><span class="pill">On-Hand</span></div>
+        <strong id="totalQty">0</strong>
+        <div class="card-sub">Akumulasi unit seluruh lokasi</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span>Total CBM</span><span class="pill">Volume</span></div>
+        <strong id="totalCBM">0.000</strong>
+        <div class="card-sub">Total volume stok terpakai (m&sup3;)</div>
+      </div>
     </div>
 
     <div class="panel">
@@ -281,8 +406,14 @@
 
     <div class="dash-grid">
       <div class="panel">
-        <div class="section-head"><h3>Kapasitas Warehouse</h3><span id="capStatusBadge" class="status-badge status-ok">Normal</span></div>
-        <div class="cap-stats"><span class="cap-main" id="capacityInfo">0.000 / 0.000 CBM</span><span class="cap-pct" id="capacityPct">0.0%</span></div>
+        <div class="section-head">
+          <h3>Kapasitas Warehouse</h3>
+          <span id="capStatusBadge" class="status-badge status-ok">Normal</span>
+        </div>
+        <div class="cap-stats">
+          <span class="cap-main" id="capacityInfo">0.000 / 0.000 CBM</span>
+          <span class="cap-pct" id="capacityPct">0.0%</span>
+        </div>
         <div class="progress-track"><div class="progress-fill" id="capacityBar"></div></div>
         <div class="cap-meta">
           <div><span>Terpakai</span><strong id="capUsed">0.000 CBM</strong></div>
@@ -290,12 +421,20 @@
           <div><span>Total Kapasitas</span><strong id="capTotal">0.000 CBM</strong></div>
         </div>
       </div>
-      <div class="panel"><h3>Ringkasan per Lokasi</h3><div class="table-wrap"><table id="dashLocationTable"></table></div></div>
+
+      <div class="panel">
+        <h3>Ringkasan per Lokasi</h3>
+        <div class="table-wrap"><table id="dashLocationTable"></table></div>
+      </div>
     </div>
 
-    <div class="panel"><h3>Ringkasan Stok per Barang</h3><div class="table-wrap"><table id="dashItemTable"></table></div></div>
+    <div class="panel">
+      <h3>Ringkasan Stok per Barang</h3>
+      <div class="table-wrap"><table id="dashItemTable"></table></div>
+    </div>
   </section>
 
+  <!-- MASTER BARANG -->
   <section id="barang" class="hidden">
     <div class="panel">
       <h3>Tambah Master Barang</h3>
@@ -309,9 +448,13 @@
       </div>
       <button id="btnAddItem" onclick="addItem()">Simpan Barang</button>
     </div>
-    <div class="panel"><h3>Daftar Barang</h3><div class="table-wrap"><table id="itemTable"></table></div></div>
+    <div class="panel">
+      <h3>Daftar Barang</h3>
+      <div class="table-wrap"><table id="itemTable"></table></div>
+    </div>
   </section>
 
+  <!-- MASTER LOKASI -->
   <section id="lokasi" class="hidden">
     <div class="panel">
       <h3>Tambah Lokasi</h3>
@@ -320,51 +463,91 @@
       <label>Kapasitas CBM</label><input id="kapasitas" type="number" step="any">
       <button id="btnAddLocation" onclick="addLocation()">Simpan Lokasi</button>
     </div>
-    <div class="panel"><h3>Daftar Lokasi</h3><div class="table-wrap"><table id="locationTable"></table></div></div>
+    <div class="panel">
+      <h3>Daftar Lokasi</h3>
+      <div class="table-wrap"><table id="locationTable"></table></div>
+    </div>
   </section>
 
-  <section id="qr_pallet" class="hidden">
-    <div class="panel no-print">
-      <h3>Generator QR ID Pallet (1 ID = 1 Pcs &bull; Kassen DT-369 4.5cm x 8cm)</h3>
-      <label for="qrJumlah">Jumlah ID Pallet yang Dibuat</label>
-      <input id="qrJumlah" type="number" min="1" max="200" value="10">
+  <!-- PO / DO ALLOCATION (ADMIN) -->
+  <section id="po_do" class="hidden">
+    <div class="dash-grid">
+      <div class="panel">
+        <h3>Buat Alokasi PO (Inbound / Putaway)</h3>
+        <label>No. Dokumen PO</label>
+        <input id="poDocNo" placeholder="Contoh: PO-2026-001">
 
-      <div class="qr-options">
-        <div>
-          <label for="tsplMode">Jalur Print</label>
-          <select id="tsplMode">
-            <option value="auto" selected>Auto (BLE -> RawBT -> Print)</option>
-            <option value="rawbt">RawBT Android (TSPL)</option>
-            <option value="ble">BLE TSPL Saja</option>
-            <option value="browser">Dialog Print Browser</option>
-          </select>
-        </div>
-        <div>
-          <label for="tsplDirection">Arah TSPL</label>
-          <select id="tsplDirection">
-            <option value="1" selected>Normal (1)</option>
-            <option value="0">Terbalik (0)</option>
-          </select>
-        </div>
-        <div>
-          <label for="tsplGap">Gap Label (mm)</label>
-          <input id="tsplGap" type="text" value="2 mm, 0 mm">
-        </div>
+        <label>SKU</label>
+        <select id="poSku"></select>
+
+        <label>ID Pallet (kosongkan untuk auto-generate)</label>
+        <input id="poPalletId" placeholder="Contoh: PLT-20261222-001">
+
+        <label>Lokasi Putaway</label>
+        <select id="poLokasi"></select>
+
+        <button id="btnCreatePO" onclick="submitCreatePO()">Simpan PO</button>
       </div>
 
+      <div class="panel">
+        <h3>Buat Alokasi DO (Outbound / Picking)</h3>
+        <label>No. Dokumen DO</label>
+        <input id="doDocNo" placeholder="Contoh: DO-2026-001">
+
+        <label>Pilih Stok Aktif (SKU - Lokasi - Pallet)</label>
+        <select id="doStockSelect"></select>
+
+        <button id="btnCreateDO" onclick="submitCreateDO()">Simpan DO</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Daftar PO Allocation</h3>
+      <div class="table-wrap"><table id="poTable"></table></div>
+    </div>
+
+    <div class="panel">
+      <h3>Daftar DO Allocation</h3>
+      <div class="table-wrap"><table id="doTable"></table></div>
+    </div>
+  </section>
+
+  <!-- TUGAS CHECKER -->
+  <section id="checker_task" class="hidden">
+    <div class="panel">
+      <div class="section-head">
+        <h3>Tugas Putaway (Dari PO)</h3>
+        <button class="btn-ghost" onclick="loadData()">Refresh</button>
+      </div>
+      <div class="table-wrap"><table id="putawayTaskTable"></table></div>
+    </div>
+
+    <div class="panel">
+      <h3>Tugas Picking (Dari DO)</h3>
+      <div class="table-wrap"><table id="pickingTaskTable"></table></div>
+    </div>
+  </section>
+
+  <!-- QR ID PALLET -->
+  <section id="qr_pallet" class="hidden">
+    <div class="panel no-print">
+      <h3>Generator QR ID Pallet (1 ID = 1 Pcs &bull; Label 4.5cm x 8cm)</h3>
+      <label for="qrJumlah">Jumlah ID Pallet yang Dibuat</label>
+      <input id="qrJumlah" type="number" min="1" max="200" value="10">
       <div class="qr-toolbar">
         <button id="btnGenQr" onclick="generateQrPallets()">Generate QR Pallet</button>
         <button type="button" class="btn-ghost" onclick="connectBluetoothPrinter()">Connect Bluetooth</button>
-        <button type="button" id="btnPrintQr" onclick="printQrLabels()">Print Label (4.5x8cm)</button>
+        <button type="button" class="btn-ghost" onclick="printQrLabels()">Print Label (4.5x8cm)</button>
       </div>
       <div class="helper-note" id="btPrinterStatus">Status Bluetooth: Belum terhubung.</div>
     </div>
     <div class="panel">
-      <h3>Daftar Label QR Pallet (1 Label = 1 Kertas 4.5cm x 8cm)</h3>
+      <h3>Daftar Label QR Pallet</h3>
       <div id="qrLabelGrid" class="qr-grid"><div class="qr-sub-text">Belum ada QR ID Pallet yang di-generate.</div></div>
     </div>
   </section>
 
+  <!-- INBOUND -->
   <section id="inbound" class="hidden">
     <div class="panel">
       <h3>Transaksi Inbound</h3>
@@ -383,6 +566,7 @@
     </div>
   </section>
 
+  <!-- OUTBOUND -->
   <section id="outbound" class="hidden">
     <div class="panel">
       <h3>Transaksi Outbound</h3>
@@ -400,6 +584,7 @@
     </div>
   </section>
 
+  <!-- MUTASI -->
   <section id="mutasi" class="hidden">
     <div class="panel">
       <h3>Mutasi Barang</h3>
@@ -417,12 +602,13 @@
     </div>
   </section>
 
+  <!-- STOCK BALANCE + RIWAYAT -->
   <section id="stock" class="hidden">
     <div class="panel">
       <div class="stock-toolbar">
         <h3>Stock Balance per SKU dan Lokasi</h3>
         <div class="stock-controls">
-          <input id="stockSearch" class="stock-search" placeholder="Cari SKU, barang, atau lokasi..." oninput="onStockSearchInput()">
+          <input id="stockSearch" class="stock-search" placeholder="Cari SKU, barang, lokasi, atau pallet..." oninput="onStockSearchInput()">
           <button class="btn-ghost" onclick="loadData()">Refresh</button>
         </div>
       </div>
@@ -442,8 +628,10 @@
       <div class="table-wrap"><table id="transactionHistoryTable"></table></div>
     </div>
   </section>
+
 </div>
 
+<!-- MODAL SCAN QR -->
 <div id="qrScannerModal" class="scanner-modal hidden">
   <div class="scanner-box">
     <h4 style="margin:0 0 10px;">Scan QR ID Pallet</h4>
@@ -455,11 +643,9 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzR3IlxuB0odQgero4hOwTIPf_iOPfB7n-Jb_JbtLYmHuAqM3lViYepxXX1Ma7J1R4/exec";
-
   const ROLE_MENUS = {
-    admin: ["dashboard", "barang", "lokasi", "qr_pallet", "inbound", "outbound", "mutasi", "stock"],
-    checker: ["qr_pallet", "inbound", "outbound", "mutasi", "stock"],
+    admin: ["dashboard", "barang", "lokasi", "po_do", "qr_pallet", "inbound", "outbound", "mutasi", "stock"],
+    checker: ["checker_task", "qr_pallet", "inbound", "outbound", "mutasi", "stock"],
     visitor: ["dashboard", "stock"]
   };
 
@@ -472,34 +658,13 @@
   let isSubmittingAction = false;
 
   let html5QrScanner = null;
-  let btDevice = null;
   let btWriteChar = null;
   let lastGeneratedPalletIds = [];
-
-  function apiCall(action, payload = {}, role = "") {
-    if (!API_URL || API_URL.includes("DEPLOYMENT_ID_ANDA")) {
-      return Promise.reject(new Error("Atur API_URL Web App Apps Script terlebih dahulu di index.html."));
-    }
-    return fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action, payload, role })
-    })
-      .then(res => {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
-      .then(json => {
-        if (!json || json.ok !== true) throw new Error((json && json.error) || "Permintaan API gagal.");
-        return json.data;
-      });
-  }
 
   function toNum(val, fallback = 0) {
     if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
     if (val === null || val === undefined || val === "") return fallback;
-    const cleaned = String(val).trim().replace(/\s+/g, "").replace(",", ".");
-    const parsed = Number(cleaned);
+    const parsed = Number(String(val).trim().replace(/\s+/g, "").replace(",", "."));
     return Number.isFinite(parsed) ? parsed : fallback;
   }
 
@@ -532,27 +697,26 @@
     isSubmittingAction = true;
     setButtonBusy("loginBtn", true, "Memeriksa...");
 
-    apiCall("login", { username, password })
-      .then(session => {
+    google.script.run
+      .withSuccessHandler(session => {
         isSubmittingAction = false;
         setButtonBusy("loginBtn", false);
         currentUser = session;
         applyRoleSession();
         loadData();
       })
-      .catch(err => {
+      .withFailureHandler(err => {
         isSubmittingAction = false;
         setButtonBusy("loginBtn", false);
         showLoginError(err && err.message ? err.message : String(err));
-      });
+      })
+      .apiLogin({ username, password });
   }
 
   function logout() {
     closeQrScanner();
-    currentUser = null; currentPage = null; appData = {}; latestDashboard = {}; currentTrxFilter = "ALL"; isSubmittingAction = false;
+    currentUser = null; currentPage = null; appData = {}; latestDashboard = {};
     document.getElementById("loginPassword").value = "";
-    document.getElementById("stockSearch").value = "";
-    showLoginError("");
     document.getElementById("message").textContent = "";
     document.getElementById("appShell").classList.add("hidden");
     document.getElementById("loginScreen").classList.remove("hidden");
@@ -561,120 +725,41 @@
     document.getElementById("lastSync").textContent = "Sinkronisasi: menunggu login";
   }
 
-  function getAllowedPages() { return (!currentUser || !currentUser.role) ? [] : (ROLE_MENUS[currentUser.role] || []); }
+  function getAllowedPages() {
+    if (!currentUser || !currentUser.role) return [];
+    return Array.isArray(currentUser.allowedPages) && currentUser.allowedPages.length
+      ? currentUser.allowedPages
+      : (ROLE_MENUS[currentUser.role] || []);
+  }
 
   function applyRoleSession() {
     const allowed = getAllowedPages();
     document.getElementById("loginScreen").classList.add("hidden");
     document.getElementById("appShell").classList.remove("hidden");
+
     const badge = document.getElementById("userBadge");
     badge.style.display = "inline-block";
     badge.textContent = `${currentUser.nama || currentUser.username} (${String(currentUser.role).toUpperCase()})`;
     document.getElementById("logoutBtn").classList.remove("hidden");
 
-    ["dashboard", "barang", "lokasi", "qr_pallet", "inbound", "outbound", "mutasi", "stock"].forEach(page => {
+    const allPages = ["dashboard", "barang", "lokasi", "po_do", "checker_task", "qr_pallet", "inbound", "outbound", "mutasi", "stock"];
+    allPages.forEach(page => {
       const navBtn = document.getElementById("nav-" + page);
       if (navBtn) navBtn.classList.toggle("hidden", !allowed.includes(page));
     });
 
-    showPage(allowed.includes("dashboard") ? "dashboard" : (allowed[0] || "stock"));
-  }
-
-  function parseDateSafe(val) {
-    if (!val) return null;
-    if (val instanceof Date && !isNaN(val.getTime())) return val;
-    const d = new Date(val);
-    return isNaN(d.getTime()) ? null : d;
-  }
-
-  function getBucketInfo(dateObj, tf) {
-    const y = dateObj.getFullYear(), m = dateObj.getMonth(), day = dateObj.getDate();
-    if (tf === "bulanan") return { key: y + "-" + String(m + 1).padStart(2, "0"), label: dateObj.toLocaleDateString("id-ID", { month: "short", year: "2-digit" }), sortVal: y * 100 + (m + 1) };
-    if (tf === "mingguan") {
-      const monday = new Date(y, m, day - ((dateObj.getDay() + 6) % 7));
-      return { key: monday.toISOString().slice(0, 10), label: "Mg " + monday.getDate() + "/" + (monday.getMonth() + 1), sortVal: monday.getTime() };
-    }
-    return { key: y + "-" + String(m + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0"), label: day + "/" + (m + 1), sortVal: new Date(y, m, day).getTime() };
-  }
-
-  function buildChartSeries(tf) {
-    const inboundRows = Array.isArray(latestDashboard.inbound) ? latestDashboard.inbound : (appData.inbound || []);
-    const outboundRows = Array.isArray(latestDashboard.outbound) ? latestDashboard.outbound : (appData.outbound || []);
-    const transferRows = Array.isArray(latestDashboard.transfers) ? latestDashboard.transfers : (appData.transfers || []);
-    const buckets = {};
-    function addRows(rows, field) {
-      rows.forEach(r => {
-        const dt = parseDateSafe(r.TANGGAL || r.tanggal);
-        if (!dt) return;
-        const info = getBucketInfo(dt, tf);
-        if (!buckets[info.key]) buckets[info.key] = { label: info.label, sortVal: info.sortVal, inbound: 0, outbound: 0, transfer: 0 };
-        buckets[info.key][field] += toNum(r.QTY || r.qty, 0);
-      });
-    }
-    addRows(inboundRows, "inbound"); addRows(outboundRows, "outbound"); addRows(transferRows, "transfer");
-    const sorted = Object.values(buckets).sort((a, b) => a.sortVal - b.sortVal);
-    if (!sorted.length) return { labels: ["Belum ada data"], inbound: [0], outbound: [0], transfer: [0] };
-    return { labels: sorted.map(x => x.label), inbound: sorted.map(x => x.inbound), outbound: sorted.map(x => x.outbound), transfer: sorted.map(x => x.transfer) };
-  }
-
-  function drawMovementChart() {
-    const canvas = document.getElementById("movementChart");
-    if (!canvas) return;
-    const width = Math.max(260, canvas.parentElement.clientWidth);
-    const height = Math.max(190, canvas.parentElement.clientHeight);
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
-
-    const series = buildChartSeries(currentTimeframe);
-    const maxVal = Math.max.apply(null, series.inbound.concat(series.outbound, series.transfer, [0])) * 1.15 || 10;
-    const padLeft = 46, padRight = 18, padTop = 16, padBottom = 36;
-    const plotW = Math.max(40, width - padLeft - padRight), plotH = Math.max(40, height - padTop - padBottom);
-
-    ctx.font = "11px Arial, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    for (let t = 0; t <= 4; t++) {
-      const ratio = t / 4, y = padTop + plotH - ratio * plotH, val = maxVal * ratio;
-      ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(padLeft, y); ctx.lineTo(padLeft + plotW, y); ctx.stroke();
-      ctx.fillStyle = "#64748b"; ctx.fillText(Number.isInteger(val) ? String(val) : val.toFixed(1), padLeft - 8, y);
-    }
-
-    const n = series.labels.length;
-    const getX = i => n <= 1 ? padLeft + plotW / 2 : padLeft + (i / (n - 1)) * plotW;
-    const getY = v => padTop + plotH - (toNum(v, 0) / maxVal) * plotH;
-
-    ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#475569";
-    const stepX = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(plotW / 58))));
-    for (let i = 0; i < n; i += stepX) ctx.fillText(series.labels[i], getX(i), padTop + plotH + 8);
-
-    function plotLine(values, color) {
-      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      values.forEach((v, i) => { const x = getX(i), y = getY(v); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
-      ctx.stroke();
-      values.forEach((v, i) => { ctx.beginPath(); ctx.arc(getX(i), getY(v), 4, 0, Math.PI * 2); ctx.fill(); });
-    }
-    plotLine(series.inbound, "#dc2626"); plotLine(series.outbound, "#16a34a"); plotLine(series.transfer, "#2563eb");
-  }
-
-  function setTimeframe(tf) {
-    currentTimeframe = tf;
-    ["harian", "mingguan", "bulanan"].forEach(id => document.getElementById("tf-" + id)?.classList.toggle("active", id === tf));
-    drawMovementChart();
-  }
-
-  function getItemName(sku) {
-    const found = (appData.items || []).find(item => String(item.SKU ?? "").trim() === String(sku ?? "").trim());
-    return found && found.NAMA_BARANG ? String(found.NAMA_BARANG) : "-";
-  }
-
-  function getLocationName(code) {
-    const found = (appData.locations || []).find(loc => String(loc.KODE_LOKASI ?? "").trim() === String(code ?? "").trim());
-    return found && found.NAMA_LOKASI ? String(found.NAMA_LOKASI) : "";
+    const startPage = currentUser.defaultPage && allowed.includes(currentUser.defaultPage)
+      ? currentUser.defaultPage
+      : (allowed[0] || "stock");
+    showPage(startPage);
   }
 
   function showPage(page) {
-    if (!getAllowedPages().includes(page)) { notify("Menu " + page + " tidak tersedia untuk role Anda.", true); return; }
+    const allowed = getAllowedPages();
+    if (!allowed.includes(page)) {
+      notify("Menu " + page + " tidak tersedia untuk role Anda.", true);
+      return;
+    }
     currentPage = page;
     document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
     document.getElementById(page).classList.remove("hidden");
@@ -682,75 +767,227 @@
     const activeBtn = document.getElementById("nav-" + page);
     if (activeBtn) { activeBtn.classList.add("active"); activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }
     if (page === "dashboard") setTimeout(drawMovementChart, 20);
-    else if (page === "outbound") updateOutboundLocations();
-    else if (page === "stock") { renderStock(); renderTransactionHistory(); }
+    if (page === "outbound") updateOutboundLocations();
   }
 
   function notify(message, error = false) {
     const box = document.getElementById("message");
-    box.textContent = message; box.style.background = error ? "#fee2e2" : "#dcfce7"; box.style.color = error ? "#991b1b" : "#166534";
+    box.textContent = message;
+    box.style.background = error ? "#fee2e2" : "#dcfce7";
+    box.style.color = error ? "#991b1b" : "#166534";
   }
 
   function updateSyncTime() {
     document.getElementById("lastSync").textContent = "Update terakhir: " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   }
 
-  function runServer(action, data, btnId, callback) {
-    if (!currentUser || !currentUser.role) { notify("Silakan login terlebih dahulu.", true); return; }
-    if (btnId) { if (isSubmittingAction) return; isSubmittingAction = true; setButtonBusy(btnId, true, "Memproses..."); }
-    const release = () => { if (btnId) { isSubmittingAction = false; setButtonBusy(btnId, false); } };
-
-    apiCall(action, data, currentUser.role)
-      .then(res => { release(); if (callback) callback(res); })
-      .catch(err => { release(); notify(err && err.message ? err.message : String(err), true); });
-  }
-
   function loadData() {
     if (!currentUser || !currentUser.role) return;
-    apiCall("init", {}, currentUser.role)
-      .then(data => {
+    const allowed = getAllowedPages();
+
+    google.script.run
+      .withSuccessHandler(data => {
         appData = data || {};
         updateSyncTime();
-        fillDropdowns(); renderItems(); renderLocations(); renderStock(); renderTransactionHistory();
-        if (getAllowedPages().includes("dashboard")) { renderDashboardSummaries(); drawMovementChart(); loadDashboard(); }
+        fillDropdowns();
+        renderItems();
+        renderLocations();
+        renderPoDoTables();
+        renderCheckerTasks();
+        renderStock();
+        renderTransactionHistory();
+        if (allowed.includes("dashboard")) {
+          renderDashboardSummaries();
+          drawMovementChart();
+          loadDashboard();
+        }
       })
-      .catch(err => notify(err && err.message ? err.message : String(err), true));
+      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
+      .apiInit(currentUser.role);
+  }
+
+  function getItemName(sku) {
+    const found = (appData.items || []).find(i => String(i.SKU || "").trim() === String(sku || "").trim());
+    return found && found.NAMA_BARANG ? String(found.NAMA_BARANG) : "-";
+  }
+
+  function getLocationName(code) {
+    const found = (appData.locations || []).find(l => String(l.KODE_LOKASI || "").trim() === String(code || "").trim());
+    return found && found.NAMA_LOKASI ? String(found.NAMA_LOKASI) : "";
   }
 
   function fillDropdowns() {
-    const items = appData.items || [], locations = appData.locations || [];
-    ["inSKU", "outSKU", "mutSKU"].forEach(id => {
-      const el = document.getElementById(id); if (!el) return;
+    const items = appData.items || [];
+    const locations = appData.locations || [];
+    const stock = (appData.stock || []).filter(s => toNum(s.QTY, 0) > 0);
+
+    ["inSKU", "outSKU", "mutSKU", "poSku"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
       const prev = el.value;
       el.innerHTML = '<option value="">Pilih SKU</option>' + items.map(i => `<option value="${esc(i.SKU)}">${esc(i.SKU)} - ${esc(i.NAMA_BARANG)}</option>`).join("");
-      if (prev && items.some(i => String(i.SKU) === prev)) el.value = prev;
+      if (prev) el.value = prev;
     });
-    ["inLokasi", "mutAsal", "mutTujuan"].forEach(id => {
-      const el = document.getElementById(id); if (!el) return;
+
+    ["inLokasi", "mutAsal", "mutTujuan", "poLokasi"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
       const prev = el.value;
       el.innerHTML = '<option value="">Pilih Lokasi</option>' + locations.map(l => `<option value="${esc(l.KODE_LOKASI)}">${esc(l.KODE_LOKASI)} - ${esc(l.NAMA_LOKASI)}</option>`).join("");
-      if (prev && locations.some(l => String(l.KODE_LOKASI) === prev)) el.value = prev;
+      if (prev) el.value = prev;
     });
+
+    const doSelect = document.getElementById("doStockSelect");
+    if (doSelect) {
+      doSelect.innerHTML = '<option value="">Pilih Stok Aktif</option>' + stock.map((s, idx) =>
+        `<option value="${idx}">${esc(s.SKU)} (${esc(getItemName(s.SKU))}) - ${esc(s.LOKASI)} - Pallet: ${esc(s.ID_PALLET || "-")} (Qty: ${fmtNum(s.QTY, 0)})</option>`
+      ).join("");
+    }
+
     updateOutboundLocations();
   }
 
   function updateOutboundLocations() {
-    const sku = String(document.getElementById("outSKU")?.value || "").trim();
+    const skuSelect = document.getElementById("outSKU");
     const locSelect = document.getElementById("outLokasi");
     const infoBox = document.getElementById("outLokasiInfo");
-    if (!locSelect) return;
+    if (!skuSelect || !locSelect) return;
+
+    const selectedSku = String(skuSelect.value || "").trim();
     const locMap = new Map();
-    (appData.stock || []).forEach(row => {
-      if (sku && String(row.SKU).trim() === sku && toNum(row.QTY, 0) > 0) {
-        const k = String(row.LOKASI).trim();
-        locMap.set(k, (locMap.get(k) || 0) + toNum(row.QTY, 0));
-      }
+    (appData.stock || []).forEach(r => {
+      const sku = String(r.SKU || "").trim(), loc = String(r.LOKASI || "").trim(), qty = toNum(r.QTY, 0);
+      if (selectedSku && sku === selectedSku && loc && qty > 0) locMap.set(loc, (locMap.get(loc) || 0) + qty);
     });
-    if (!sku) { locSelect.innerHTML = '<option value="">Pilih SKU terlebih dahulu</option>'; if (infoBox) infoBox.textContent = "Scan QR ID Pallet atau pilih SKU terlebih dahulu."; return; }
-    if (!locMap.size) { locSelect.innerHTML = '<option value="">Tidak ada lokasi dengan stok SKU ini</option>'; if (infoBox) infoBox.textContent = "SKU " + sku + " tidak memiliki stok."; return; }
-    locSelect.innerHTML = '<option value="">Pilih Lokasi</option>' + Array.from(locMap.entries()).map(([k, q]) => `<option value="${esc(k)}">${esc(k)}${getLocationName(k) ? " - " + esc(getLocationName(k)) : ""} (Stok: ${fmtNum(q, 0)})</option>`).join("");
+
+    if (!selectedSku) {
+      locSelect.innerHTML = '<option value="">Pilih SKU terlebih dahulu</option>';
+      if (infoBox) infoBox.textContent = "Scan QR ID Pallet atau pilih SKU terlebih dahulu.";
+      return;
+    }
+    if (!locMap.size) {
+      locSelect.innerHTML = '<option value="">Tidak ada lokasi dengan stok SKU ini</option>';
+      if (infoBox) infoBox.textContent = "SKU " + selectedSku + " tidak memiliki stok.";
+      return;
+    }
+    locSelect.innerHTML = '<option value="">Pilih Lokasi</option>' + Array.from(locMap.entries()).map(([kode, qty]) =>
+      `<option value="${esc(kode)}">${esc(kode)} (Stok: ${fmtNum(qty, 0)})</option>`
+    ).join("");
+    if (infoBox) infoBox.textContent = "Menampilkan " + locMap.size + " lokasi tersedia.";
   }
 
+  /* PO / DO */
+  function submitCreatePO() {
+    const docNo = document.getElementById("poDocNo").value.trim();
+    const sku = document.getElementById("poSku").value.trim();
+    const lokasi = document.getElementById("poLokasi").value.trim();
+    let palletId = document.getElementById("poPalletId").value.trim();
+
+    if (!docNo || !sku || !lokasi) { notify("Lengkapi No. PO, SKU, dan Lokasi Putaway.", true); return; }
+    if (!palletId) palletId = "PLT-PO-" + Date.now().toString().slice(-6);
+
+    isSubmittingAction = true;
+    setButtonBusy("btnCreatePO", true, "Menyimpan...");
+    google.script.run
+      .withSuccessHandler(msg => {
+        isSubmittingAction = false; setButtonBusy("btnCreatePO", false);
+        document.getElementById("poDocNo").value = "";
+        document.getElementById("poPalletId").value = "";
+        notify(msg); loadData();
+      })
+      .withFailureHandler(err => {
+        isSubmittingAction = false; setButtonBusy("btnCreatePO", false);
+        notify(err && err.message ? err.message : String(err), true);
+      })
+      .apiCreatePO({ docNo, items: [{ sku, palletId, lokasi }] }, currentUser.role);
+  }
+
+  function submitCreateDO() {
+    const docNo = document.getElementById("doDocNo").value.trim();
+    const idx = document.getElementById("doStockSelect").value;
+    const stock = (appData.stock || []).filter(s => toNum(s.QTY, 0) > 0);
+    const row = idx !== "" ? stock[Number(idx)] : null;
+
+    if (!docNo || !row) { notify("Lengkapi No. DO dan pilih stok aktif.", true); return; }
+    if (!row.ID_PALLET) { notify("Stok terpilih belum memiliki ID_PALLET aktif di MASTER_PALLET.", true); return; }
+
+    isSubmittingAction = true;
+    setButtonBusy("btnCreateDO", true, "Menyimpan...");
+    google.script.run
+      .withSuccessHandler(msg => {
+        isSubmittingAction = false; setButtonBusy("btnCreateDO", false);
+        document.getElementById("doDocNo").value = "";
+        notify(msg); loadData();
+      })
+      .withFailureHandler(err => {
+        isSubmittingAction = false; setButtonBusy("btnCreateDO", false);
+        notify(err && err.message ? err.message : String(err), true);
+      })
+      .apiCreateDO({ docNo, items: [{ sku: row.SKU, palletId: row.ID_PALLET, lokasi: row.LOKASI }] }, currentUser.role);
+  }
+
+  function renderPoDoTables() {
+    const poRows = appData.poOrders || [];
+    const doRows = appData.doOrders || [];
+
+    document.getElementById("poTable").innerHTML =
+      "<tr><th>No. PO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Status</th><th>Catatan</th></tr>" +
+      (poRows.length ? poRows.map(r => `<tr><td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td><td>${esc(r.status)}</td><td>${esc(r.note)}</td></tr>`).join("")
+        : '<tr><td colspan="6">Belum ada data PO.</td></tr>');
+
+    document.getElementById("doTable").innerHTML =
+      "<tr><th>No. DO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Status</th><th>Catatan</th></tr>" +
+      (doRows.length ? doRows.map(r => `<tr><td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td><td>${esc(r.status)}</td><td>${esc(r.note)}</td></tr>`).join("")
+        : '<tr><td colspan="6">Belum ada data DO.</td></tr>');
+  }
+
+  /* CHECKER TASKS */
+  function renderCheckerTasks() {
+    const pendingPo = (appData.poOrders || []).filter(r => r.status === "PENDING_PUTAWAY");
+    const pendingDo = (appData.doOrders || []).filter(r => r.status === "PENDING_PICKING");
+
+    document.getElementById("putawayTaskTable").innerHTML =
+      "<tr><th>No. PO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Aksi</th></tr>" +
+      (pendingPo.length ? pendingPo.map(r =>
+        `<tr>
+          <td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td>
+          <td class="action-btns">
+            <button class="btn-ok" onclick="decidePutaway('${esc(r.docNo)}','${esc(r.sku)}','${esc(r.palletId)}','${esc(r.lokasi)}',true)">Accept</button>
+            <button class="btn-danger" onclick="decidePutaway('${esc(r.docNo)}','${esc(r.sku)}','${esc(r.palletId)}','${esc(r.lokasi)}',false)">Reject</button>
+          </td>
+        </tr>`
+      ).join("") : '<tr><td colspan="5">Tidak ada tugas putaway pending.</td></tr>');
+
+    document.getElementById("pickingTaskTable").innerHTML =
+      "<tr><th>No. DO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Aksi</th></tr>" +
+      (pendingDo.length ? pendingDo.map(r =>
+        `<tr>
+          <td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td>
+          <td class="action-btns">
+            <button class="btn-ok" onclick="decidePicking('${esc(r.docNo)}','${esc(r.sku)}','${esc(r.palletId)}','${esc(r.lokasi)}',true)">Accept</button>
+            <button class="btn-danger" onclick="decidePicking('${esc(r.docNo)}','${esc(r.sku)}','${esc(r.palletId)}','${esc(r.lokasi)}',false)">Reject</button>
+          </td>
+        </tr>`
+      ).join("") : '<tr><td colspan="5">Tidak ada tugas picking pending.</td></tr>');
+  }
+
+  function decidePutaway(docNo, sku, palletId, lokasi, accept) {
+    const note = accept ? "" : (prompt("Alasan reject putaway (opsional):") || "Tidak sesuai");
+    google.script.run
+      .withSuccessHandler(msg => { notify(msg); loadData(); })
+      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
+      .apiPutawayDecision({ docNo, sku, palletId, lokasi, accept, note }, currentUser.role);
+  }
+
+  function decidePicking(docNo, sku, palletId, lokasi, accept) {
+    const note = accept ? "" : (prompt("Alasan reject picking (opsional):") || "Tidak sesuai");
+    google.script.run
+      .withSuccessHandler(msg => { notify(msg); loadData(); })
+      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
+      .apiPickingDecision({ docNo, sku, palletId, lokasi, accept, note }, currentUser.role);
+  }
+
+  /* RENDER LAINNYA */
   function renderItems() {
     document.getElementById("itemTable").innerHTML = "<tr><th>SKU</th><th>Nama</th><th>CBM/Unit</th></tr>" +
       (appData.items || []).map(i => `<tr><td>${esc(i.SKU)}</td><td>${esc(i.NAMA_BARANG)}</td><td>${fmtNum(i.CBM_UNIT, 6)}</td></tr>`).join("");
@@ -761,48 +998,60 @@
       (appData.locations || []).map(l => `<tr><td>${esc(l.KODE_LOKASI)}</td><td>${esc(l.NAMA_LOKASI)}</td><td>${fmtNum(l.KAPASITAS_CBM, 3)}</td></tr>`).join("");
   }
 
-  function getStockSearchKeyword() { return String(document.getElementById("stockSearch")?.value || "").trim().toLowerCase(); }
-  function onStockSearchInput() { renderStock(); renderTransactionHistory(); }
+  function getStockSearchKeyword() {
+    const el = document.getElementById("stockSearch");
+    return el ? String(el.value || "").trim().toLowerCase() : "";
+  }
 
+  function onStockSearchInput() { renderStock(); renderTransactionHistory(); }
   function setTrxFilter(jenis) {
     currentTrxFilter = jenis;
-    ["ALL", "INBOUND", "OUTBOUND", "MUTASI"].forEach(k => document.getElementById("trx-" + k)?.classList.toggle("active", k === jenis));
+    ["ALL", "INBOUND", "OUTBOUND", "MUTASI"].forEach(k => {
+      const btn = document.getElementById("trx-" + k);
+      if (btn) btn.classList.toggle("active", k === jenis);
+    });
     renderTransactionHistory();
   }
 
+  function renderStock() {
+    const kw = getStockSearchKeyword();
+    const rows = (appData.stock || []).filter(s => toNum(s.QTY, 0) > 0).filter(s =>
+      !kw || [s.SKU, getItemName(s.SKU), s.LOKASI, s.ID_PALLET].some(v => String(v || "").toLowerCase().includes(kw))
+    );
+    document.getElementById("stockTable").innerHTML =
+      "<tr><th>SKU</th><th>Nama Barang</th><th>Lokasi</th><th>ID Pallet</th><th>Qty</th><th>CBM</th></tr>" +
+      (rows.length ? rows.map(s => `<tr><td>${esc(s.SKU)}</td><td>${esc(getItemName(s.SKU))}</td><td>${esc(s.LOKASI)}</td><td>${esc(s.ID_PALLET || "-")}</td><td>${fmtNum(s.QTY, 0)}</td><td>${fmtNum(s.CBM_TOTAL ?? s.CBM, 6)}</td></tr>`).join("")
+        : '<tr><td colspan="6">Tidak ada stok tersedia.</td></tr>');
+  }
+
   function renderTransactionHistory() {
-    const keyword = getStockSearchKeyword();
-    const filtered = (appData.transactions || []).filter(item => {
+    const kw = getStockSearchKeyword();
+    const rows = (appData.transactions || []).filter(item => {
       const jenis = String(item.jenis || "").toUpperCase();
       if (currentTrxFilter !== "ALL" && jenis !== currentTrxFilter) return false;
-      if (!keyword) return true;
-      return [item.sku, item.namaBarang, item.lokasiDisplay, item.dokumen, item.idPallet].some(v => String(v || "").toLowerCase().includes(keyword));
+      if (!kw) return true;
+      return [item.sku, item.namaBarang, item.lokasiDisplay, item.dokumen, item.idPallet].some(v => String(v || "").toLowerCase().includes(kw));
     });
-
     document.getElementById("transactionHistoryTable").innerHTML =
       "<tr><th>Waktu</th><th>Jenis</th><th>No. Dokumen</th><th>ID Pallet</th><th>SKU</th><th>Nama Barang</th><th>Lokasi</th><th>Qty</th><th>CBM</th></tr>" +
-      (filtered.length ? filtered.map(item => {
+      (rows.length ? rows.map(item => {
         const jenis = String(item.jenis || "").toUpperCase();
-        const badge = jenis === "INBOUND" ? "trx-inbound" : (jenis === "OUTBOUND" ? "trx-outbound" : "trx-mutasi");
-        return `<tr><td>${esc(item.waktu || "-")}</td><td><span class="trx-badge ${badge}">${esc(jenis)}</span></td><td>${esc(item.dokumen || "-")}</td><td>${esc(item.idPallet || "-")}</td><td><strong>${esc(item.sku)}</strong></td><td>${esc(item.namaBarang)}</td><td>${esc(item.lokasiDisplay)}</td><td>${fmtNum(item.qty, 0)}</td><td>${fmtNum(item.cbm, 6)}</td></tr>`;
+        const cls = jenis === "INBOUND" ? "trx-inbound" : (jenis === "OUTBOUND" ? "trx-outbound" : "trx-mutasi");
+        return `<tr><td>${esc(item.waktu || "-")}</td><td><span class="trx-badge ${cls}">${esc(jenis)}</span></td><td>${esc(item.dokumen || "-")}</td><td>${esc(item.idPallet || "-")}</td><td><strong>${esc(item.sku || "-")}</strong></td><td>${esc(item.namaBarang || "-")}</td><td>${esc(item.lokasiDisplay || "-")}</td><td>${fmtNum(item.qty, 0)}</td><td>${fmtNum(item.cbm, 6)}</td></tr>`;
       }).join("") : '<tr><td colspan="9">Belum ada riwayat transaksi.</td></tr>');
   }
 
-  function renderStock() {
-    const keyword = getStockSearchKeyword();
-    const rows = (appData.stock || []).filter(s => toNum(s.QTY, 0) > 0).filter(s => !keyword || [s.SKU, getItemName(s.SKU), s.LOKASI].some(v => String(v || "").toLowerCase().includes(keyword)));
-    document.getElementById("stockTable").innerHTML = "<tr><th>SKU</th><th>Nama Barang</th><th>Lokasi</th><th>Qty</th><th>CBM</th></tr>" +
-      (rows.length ? rows.map(s => `<tr><td>${esc(s.SKU)}</td><td>${esc(getItemName(s.SKU))}</td><td>${esc(s.LOKASI)}</td><td>${fmtNum(s.QTY, 0)}</td><td>${fmtNum(s.CBM_TOTAL ?? s.CBM, 6)}</td></tr>`).join("") : '<tr><td colspan="5">Tidak ada stok tersedia.</td></tr>');
-  }
-
   function renderDashboardSummaries() {
-    const locations = appData.locations || [], stockRows = appData.stock || [];
-    document.getElementById("dashLocationTable").innerHTML = "<tr><th>Lokasi</th><th>Qty</th><th>Terpakai (CBM)</th><th>Kapasitas</th><th>Utilisasi</th></tr>" +
+    const locations = appData.locations || [];
+    const stockRows = appData.stock || [];
+    document.getElementById("dashLocationTable").innerHTML =
+      "<tr><th>Lokasi</th><th>Qty</th><th>Terpakai (CBM)</th><th>Kapasitas</th><th>Utilisasi</th></tr>" +
       (locations.length ? locations.map(loc => {
-        const kode = String(loc.KODE_LOKASI).trim(), cap = toNum(loc.KAPASITAS_CBM, 0);
-        const rows = stockRows.filter(r => String(r.LOKASI).trim() === kode);
-        const qtyLoc = rows.reduce((s, r) => s + toNum(r.QTY, 0), 0);
-        const usedLoc = rows.reduce((s, r) => s + toNum(r.CBM_TOTAL ?? r.CBM, 0), 0);
+        const kode = String(loc.KODE_LOKASI || "").trim();
+        const cap = toNum(loc.KAPASITAS_CBM, 0);
+        const rowsInLoc = stockRows.filter(r => String(r.LOKASI || "").trim() === kode);
+        const qtyLoc = rowsInLoc.reduce((s, r) => s + toNum(r.QTY, 0), 0);
+        const usedLoc = rowsInLoc.reduce((s, r) => s + toNum(r.CBM_TOTAL ?? r.CBM, 0), 0);
         const pct = cap > 0 ? (usedLoc / cap) * 100 : 0;
         const cls = pct >= 90 ? "status-full" : pct >= 70 ? "status-warn" : "status-ok";
         return `<tr><td><strong>${esc(kode)}</strong></td><td>${fmtNum(qtyLoc, 0)}</td><td>${fmtNum(usedLoc, 3)}</td><td>${fmtNum(cap, 3)}</td><td><span class="status-badge ${cls}">${fmtNum(pct, 1)}%</span></td></tr>`;
@@ -810,21 +1059,24 @@
 
     const bySku = {};
     stockRows.forEach(r => {
-      const sku = String(r.SKU).trim(), qty = toNum(r.QTY, 0);
+      const sku = String(r.SKU || "").trim(), qty = toNum(r.QTY, 0);
       if (!sku || qty <= 0) return;
       if (!bySku[sku]) bySku[sku] = { sku, qty: 0, cbm: 0, locs: new Set() };
-      bySku[sku].qty += qty; bySku[sku].cbm += toNum(r.CBM_TOTAL ?? r.CBM, 0);
+      bySku[sku].qty += qty;
+      bySku[sku].cbm += toNum(r.CBM_TOTAL ?? r.CBM, 0);
       if (r.LOKASI) bySku[sku].locs.add(String(r.LOKASI).trim());
     });
     const skuList = Object.values(bySku);
-    document.getElementById("dashItemTable").innerHTML = "<tr><th>SKU</th><th>Nama Barang</th><th>Lokasi</th><th>Total Qty</th><th>Total CBM</th></tr>" +
-      (skuList.length ? skuList.map(i => `<tr><td><strong>${esc(i.sku)}</strong></td><td>${esc(getItemName(i.sku))}</td><td>${esc(Array.from(i.locs).join(", ") || "-")}</td><td>${fmtNum(i.qty, 0)}</td><td>${fmtNum(i.cbm, 4)}</td></tr>`).join("") : '<tr><td colspan="5">Belum ada stok barang.</td></tr>');
+    document.getElementById("dashItemTable").innerHTML =
+      "<tr><th>SKU</th><th>Nama Barang</th><th>Lokasi</th><th>Total Qty</th><th>Total CBM</th></tr>" +
+      (skuList.length ? skuList.map(it => `<tr><td><strong>${esc(it.sku)}</strong></td><td>${esc(getItemName(it.sku))}</td><td>${esc(Array.from(it.locs).join(", ") || "-")}</td><td>${fmtNum(it.qty, 0)}</td><td>${fmtNum(it.cbm, 4)}</td></tr>`).join("")
+        : '<tr><td colspan="5">Belum ada stok barang.</td></tr>');
   }
 
   function loadDashboard() {
     if (!currentUser || !getAllowedPages().includes("dashboard")) return;
-    apiCall("dashboard", {}, currentUser.role)
-      .then(d => {
+    google.script.run
+      .withSuccessHandler(d => {
         latestDashboard = d || {};
         const totalCBM = toNum(d.totalCBM, 0), totalCapacity = toNum(d.totalCapacity, 0);
         const util = totalCapacity > 0 ? (totalCBM / totalCapacity) * 100 : toNum(d.utilization, 0);
@@ -832,302 +1084,166 @@
         document.getElementById("totalLokasi").textContent = Math.round(toNum(d.totalLokasi, 0));
         document.getElementById("totalQty").textContent = fmtNum(d.totalQty, 0);
         document.getElementById("totalCBM").textContent = fmtNum(totalCBM, 3);
-        document.getElementById("capacityInfo").textContent = fmtNum(totalCBM, 3) + " / " + fmtNum(totalCapacity, 3) + " CBM";
-        document.getElementById("capacityPct").textContent = fmtNum(util, 1) + "%";
-        document.getElementById("capUsed").textContent = fmtNum(totalCBM, 3) + " CBM";
-        document.getElementById("capAvail").textContent = fmtNum(Math.max(0, totalCapacity - totalCBM), 3) + " CBM";
-        document.getElementById("capTotal").textContent = fmtNum(totalCapacity, 3) + " CBM";
-        const bar = document.getElementById("capacityBar"), badge = document.getElementById("capStatusBadge");
-        bar.style.width = Math.max(0, Math.min(100, util)).toFixed(1) + "%";
+        document.getElementById("capacityInfo").textContent = `${fmtNum(totalCBM, 3)} / ${fmtNum(totalCapacity, 3)} CBM`;
+        document.getElementById("capacityPct").textContent = `${fmtNum(util, 1)}%`;
+        document.getElementById("capUsed").textContent = `${fmtNum(totalCBM, 3)} CBM`;
+        document.getElementById("capAvail").textContent = `${fmtNum(Math.max(0, totalCapacity - totalCBM), 3)} CBM`;
+        document.getElementById("capTotal").textContent = `${fmtNum(totalCapacity, 3)} CBM`;
+        const bar = document.getElementById("capacityBar");
+        const badge = document.getElementById("capStatusBadge");
+        bar.style.width = `${Math.max(0, Math.min(100, util)).toFixed(1)}%`;
         if (util >= 90) { bar.style.background = "#dc2626"; badge.className = "status-badge status-full"; badge.textContent = "Hampir Penuh"; }
         else if (util >= 70) { bar.style.background = "#d97706"; badge.className = "status-badge status-warn"; badge.textContent = "Sedang"; }
         else { bar.style.background = "#1d4ed8"; badge.className = "status-badge status-ok"; badge.textContent = "Normal"; }
         drawMovementChart();
       })
-      .catch(err => notify(err && err.message ? err.message : String(err), true));
+      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
+      .apiDashboard(currentUser.role);
   }
 
+  /* GRAFIK */
+  function parseDateSafe(v) { if (!v) return null; const d = v instanceof Date ? v : new Date(v); return isNaN(d.getTime()) ? null : d; }
+  function getBucketInfo(d, tf) {
+    const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+    if (tf === "bulanan") return { key: `${y}-${m+1}`, label: d.toLocaleDateString("id-ID", { month: "short", year: "2-digit" }), sortVal: y * 100 + m + 1 };
+    if (tf === "mingguan") { const mon = new Date(y, m, day - ((d.getDay() + 6) % 7)); return { key: mon.toISOString().slice(0, 10), label: `Mg ${mon.getDate()}/${mon.getMonth()+1}`, sortVal: mon.getTime() }; }
+    return { key: `${y}-${m+1}-${day}`, label: `${day}/${m+1}`, sortVal: new Date(y, m, day).getTime() };
+  }
+  function buildChartSeries(tf) {
+    const buckets = {};
+    const add = (rows, f) => (rows || []).forEach(r => { const dt = parseDateSafe(r.TANGGAL); if (!dt) return; const info = getBucketInfo(dt, tf); if (!buckets[info.key]) buckets[info.key] = { label: info.label, sortVal: info.sortVal, inbound: 0, outbound: 0, transfer: 0 }; buckets[info.key][f] += toNum(r.QTY, 0); });
+    add(latestDashboard.inbound || appData.inbound, "inbound");
+    add(latestDashboard.outbound || appData.outbound, "outbound");
+    add(latestDashboard.transfers || appData.transfers, "transfer");
+    const s = Object.values(buckets).sort((a, b) => a.sortVal - b.sortVal);
+    if (!s.length) return { labels: ["Belum ada data"], inbound: [0], outbound: [0], transfer: [0] };
+    return { labels: s.map(x => x.label), inbound: s.map(x => x.inbound), outbound: s.map(x => x.outbound), transfer: s.map(x => x.transfer) };
+  }
+  function drawMovementChart() {
+    const canvas = document.getElementById("movementChart");
+    if (!canvas) return;
+    const w = Math.max(260, canvas.parentElement.clientWidth), h = Math.max(190, canvas.parentElement.clientHeight), dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const series = buildChartSeries(currentTimeframe);
+    const maxVal = Math.max(...series.inbound, ...series.outbound, ...series.transfer, 0) * 1.15 || 10;
+    const pL = 46, pR = 18, pT = 16, pB = 36, pW = w - pL - pR, pH = h - pT - pB;
+    ctx.font = "11px Arial"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let t = 0; t <= 4; t++) { const y = pT + pH - (t / 4) * pH; ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + pW, y); ctx.stroke(); ctx.fillStyle = "#64748b"; ctx.fillText(((maxVal * t) / 4).toFixed(0), pL - 8, y); }
+    const n = series.labels.length;
+    const gx = i => n <= 1 ? pL + pW / 2 : pL + (i / (n - 1)) * pW;
+    const gy = v => pT + pH - (toNum(v, 0) / maxVal) * pH;
+    ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#475569";
+    for (let i = 0; i < n; i += Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pW / 58))))) ctx.fillText(series.labels[i], gx(i), pT + pH + 8);
+    const plot = (vals, color) => { ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5; ctx.beginPath(); vals.forEach((v, i) => i ? ctx.lineTo(gx(i), gy(v)) : ctx.moveTo(gx(i), gy(v))); ctx.stroke(); vals.forEach((v, i) => { ctx.beginPath(); ctx.arc(gx(i), gy(v), 4, 0, Math.PI * 2); ctx.fill(); }); };
+    plot(series.inbound, "#dc2626"); plot(series.outbound, "#16a34a"); plot(series.transfer, "#2563eb");
+  }
+  function setTimeframe(tf) { currentTimeframe = tf; ["harian", "mingguan", "bulanan"].forEach(id => document.getElementById("tf-" + id).classList.toggle("active", id === tf)); drawMovementChart(); }
+
+  /* QR, SCANNER & FORM SUBMIT */
   function generateQrPallets() {
-    if (!currentUser || !currentUser.role) { notify("Silakan login terlebih dahulu.", true); return; }
     const jumlah = Math.floor(toNum(document.getElementById("qrJumlah").value, 0));
-    if (isSubmittingAction) return;
     isSubmittingAction = true; setButtonBusy("btnGenQr", true, "Membuat QR...");
-    apiCall("generatePalletIds", { jumlah, username: currentUser.username }, currentUser.role)
-      .then(res => {
-        isSubmittingAction = false; setButtonBusy("btnGenQr", false);
-        lastGeneratedPalletIds = Array.isArray(res?.ids) ? res.ids : [];
-        renderQrLabels(lastGeneratedPalletIds);
-        notify(res?.message || "QR ID Pallet berhasil dibuat.");
-      })
-      .catch(err => { isSubmittingAction = false; setButtonBusy("btnGenQr", false); notify(err && err.message ? err.message : String(err), true); });
+    google.script.run
+      .withSuccessHandler(res => { isSubmittingAction = false; setButtonBusy("btnGenQr", false); lastGeneratedPalletIds = res.ids || []; renderQrLabels(lastGeneratedPalletIds); notify(res.message); })
+      .withFailureHandler(err => { isSubmittingAction = false; setButtonBusy("btnGenQr", false); notify(err && err.message ? err.message : String(err), true); })
+      .apiGeneratePalletIds({ jumlah, username: currentUser.username }, currentUser.role);
   }
 
   function renderQrLabels(ids) {
     const grid = document.getElementById("qrLabelGrid");
-    if (!ids?.length) { grid.innerHTML = '<div class="qr-sub-text">Belum ada QR ID Pallet yang di-generate.</div>'; return; }
+    if (!ids || !ids.length) { grid.innerHTML = '<div class="qr-sub-text">Belum ada QR ID Pallet.</div>'; return; }
     grid.innerHTML = "";
     ids.forEach(id => {
       const card = document.createElement("div"); card.className = "qr-label-card";
-      const qrBox = document.createElement("div"); qrBox.className = "qr-code-box";
+      const box = document.createElement("div"); box.className = "qr-code-box";
       const info = document.createElement("div"); info.className = "qr-label-info";
       info.innerHTML = `<div class="qr-id-text">${esc(id)}</div><div class="qr-sub-text">1 ID = 1 PCS • 4.5x8cm</div>`;
-      card.appendChild(qrBox); card.appendChild(info); grid.appendChild(card);
-      new QRCode(qrBox, { text: id, width: 120, height: 120 });
+      card.appendChild(box); card.appendChild(info); grid.appendChild(card);
+      new QRCode(box, { text: id, width: 112, height: 112 });
     });
   }
 
   async function connectBluetoothPrinter() {
     const statusEl = document.getElementById("btPrinterStatus");
-    if (!navigator.bluetooth) {
-      statusEl.textContent = "Status Bluetooth: Web Bluetooth tidak didukung di browser ini (gunakan jalur RawBT di Android).";
-      return;
-    }
+    if (!navigator.bluetooth) { statusEl.textContent = "Status Bluetooth: Tidak didukung di iframe ini. Gunakan Print Label."; return; }
     try {
-      btDevice = await navigator.bluetooth.requestDevice({
-        acceptAllDevices: true,
-        optionalServices: [
-          "000018f0-0000-1000-8000-00805f9b34fb",
-          "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
-          "49535343-fe7d-4ae5-8fa9-9fafd205e455"
-        ]
-      });
-      const server = await btDevice.gatt.connect();
-      btWriteChar = null;
-      for (const s of await server.getPrimaryServices()) {
-        const c = (await s.getCharacteristics()).find(x => x.properties.write || x.properties.writeWithoutResponse);
-        if (c) { btWriteChar = c; break; }
+      const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"] });
+      const srv = await dev.gatt.connect();
+      for (const s of await srv.getPrimaryServices()) {
+        const ch = (await s.getCharacteristics()).find(c => c.properties.write || c.properties.writeWithoutResponse);
+        if (ch) { btWriteChar = ch; break; }
       }
-      statusEl.textContent = btWriteChar
-        ? "Status Bluetooth: Terhubung ke " + (btDevice.name || "Printer BLE") + " (siap kirim TSPL)."
-        : "Status Bluetooth: Karakteristik tulis BLE tidak ditemukan.";
-    } catch (err) {
-      statusEl.textContent = "Status Bluetooth: Gagal (" + (err?.message || err) + "). Jika pakai Bluetooth Classic, pilih RawBT.";
-    }
+      statusEl.textContent = btWriteChar ? "Status Bluetooth: Terhubung ke " + (dev.name || "Printer") : "Status Bluetooth: Karakteristik tulis tidak ditemukan.";
+    } catch (e) { statusEl.textContent = "Status Bluetooth: Gagal (" + e.message + ")."; }
   }
 
-  function buildTsplLabel(palletId) {
-    const safeId = String(palletId || "").replace(/"/g, "");
-    const dir = String(document.getElementById("tsplDirection")?.value || "1");
-    const gap = String(document.getElementById("tsplGap")?.value || "2 mm, 0 mm").trim() || "2 mm, 0 mm";
-    return [
-      "SIZE 80 mm, 45 mm",
-      `GAP ${gap}`,
-      `DIRECTION ${dir}`,
-      "CLS",
-      `QRCODE 200,16,L,9,A,0,M2,S7,"${safeId}"`,
-      `TEXT 155,275,"3",0,1,1,"${safeId}"`,
-      `TEXT 235,310,"2",0,1,1,"1 ID = 1 PCS"`,
-      "PRINT 1,1",
-      ""
-    ].join("\r\n");
-  }
-
-  async function sendTsplBle(tsplBatch) {
-    if (!btWriteChar) throw new Error("BLE belum terhubung.");
-    const enc = new TextEncoder();
-    const data = enc.encode(tsplBatch);
-    for (let i = 0; i < data.length; i += 120) {
-      const chunk = data.slice(i, i + 120);
-      if (btWriteChar.properties.writeWithoutResponse) {
-        await btWriteChar.writeValueWithoutResponse(chunk);
-      } else {
-        await btWriteChar.writeValue(chunk);
-      }
-    }
-  }
-
-  function printViaRawBt(tsplBatch) {
-    const bytes = new TextEncoder().encode(tsplBatch);
-    let bin = "";
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    const base64 = btoa(bin);
-    const intentUrl = `intent:base64,${base64}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
-    window.location.href = intentUrl;
-  }
-
-  async function printQrLabels() {
-    if (!lastGeneratedPalletIds.length) {
-      notify("Generate QR ID Pallet terlebih dahulu.", true);
-      return;
-    }
-
-    const mode = String(document.getElementById("tsplMode")?.value || "auto");
-    const tsplBatch = lastGeneratedPalletIds.map(buildTsplLabel).join("\r\n");
-    const isAndroid = /Android/i.test(navigator.userAgent);
-
-    if (mode === "browser") {
-      window.print();
-      return;
-    }
-
-    if (mode === "rawbt") {
-      if (!isAndroid) {
-        notify("RawBT hanya berjalan di perangkat Android; membuka dialog print.", true);
-        window.print();
-        return;
-      }
-      notify("Mengirim data TSPL ke RawBT...");
-      printViaRawBt(tsplBatch);
-      return;
-    }
-
-    if (btWriteChar) {
-      try {
-        await sendTsplBle(tsplBatch);
-        notify("Label TSPL berhasil dikirim ke printer BLE.");
-        return;
-      } catch (err) {
-        if (mode === "ble") {
-          notify("Kirim BLE gagal: " + (err?.message || err), true);
-          return;
-        }
-      }
-    } else if (mode === "ble") {
-      notify("Hubungkan printer BLE terlebih dahulu lewat Connect Bluetooth.", true);
-      return;
-    }
-
-    if (isAndroid) {
-      notify("BLE tidak aktif, mengirim TSPL ke RawBT...");
-      printViaRawBt(tsplBatch);
-      return;
-    }
-
-    window.print();
-  }
+  function printQrLabels() { if (!lastGeneratedPalletIds.length) { notify("Generate QR terlebih dahulu.", true); return; } window.print(); }
 
   function openQrScanner(targetInputId, mode) {
     if (!window.Html5Qrcode) { notify("Library scanner QR belum termuat.", true); return; }
     document.getElementById("qrScannerModal").classList.remove("hidden");
     html5QrScanner = new Html5Qrcode("qrReader");
-    html5QrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 220, height: 220 } }, decodedText => {
-      const el = document.getElementById(targetInputId);
-      if (el) el.value = String(decodedText || "").trim();
-      closeQrScanner();
-      onPalletScanned(targetInputId, mode);
-    }, () => {}).catch(err => { closeQrScanner(); notify("Kamera tidak dapat diakses: " + (err?.message || err), true); });
+    html5QrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, txt => {
+      document.getElementById(targetInputId).value = String(txt || "").trim();
+      closeQrScanner(); onPalletScanned(targetInputId, mode);
+    }, () => {}).catch(() => { closeQrScanner(); notify("Kamera tidak dapat diakses.", true); });
   }
 
   function closeQrScanner() {
-    const modal = document.getElementById("qrScannerModal");
-    if (html5QrScanner) {
-      const inst = html5QrScanner; html5QrScanner = null;
-      inst.stop().catch(() => {}).finally(() => { inst.clear().catch(() => {}); modal.classList.add("hidden"); });
-    } else modal.classList.add("hidden");
+    const m = document.getElementById("qrScannerModal");
+    if (html5QrScanner) { const inst = html5QrScanner; html5QrScanner = null; inst.stop().catch(() => {}).finally(() => { inst.clear().catch(() => {}); m.classList.add("hidden"); }); }
+    else m.classList.add("hidden");
   }
 
   function onPalletScanned(inputId, mode) {
-    const val = String(document.getElementById(inputId)?.value || "").trim();
-    if (!val || !currentUser?.role) return;
-    apiCall("lookupPallet", { palletId: val, mode }, currentUser.role)
-      .then(rec => {
-        if (mode === "INBOUND") { document.getElementById("inQty").value = 1; notify("Pallet valid (" + rec.idPallet + ", 1 pcs)."); }
-        else if (mode === "OUTBOUND") {
-          document.getElementById("outQty").value = 1;
-          if (rec.sku) { document.getElementById("outSKU").value = rec.sku; updateOutboundLocations(); }
-          if (rec.lokasi) document.getElementById("outLokasi").value = rec.lokasi;
-          notify("Pallet valid (" + rec.idPallet + "): SKU " + rec.sku + " di " + rec.lokasi + ".");
-        } else if (mode === "MUTASI") {
-          document.getElementById("mutQty").value = 1;
-          if (rec.sku) document.getElementById("mutSKU").value = rec.sku;
-          if (rec.lokasi) document.getElementById("mutAsal").value = rec.lokasi;
-          notify("Pallet valid (" + rec.idPallet + "): SKU " + rec.sku + " dari " + rec.lokasi + ".");
-        }
+    const val = document.getElementById(inputId).value.trim();
+    if (!val || !currentUser) return;
+    google.script.run
+      .withSuccessHandler(rec => {
+        if (mode === "OUTBOUND") { if (rec.sku) { document.getElementById("outSKU").value = rec.sku; updateOutboundLocations(); } if (rec.lokasi) document.getElementById("outLokasi").value = rec.lokasi; }
+        if (mode === "MUTASI") { if (rec.sku) document.getElementById("mutSKU").value = rec.sku; if (rec.lokasi) document.getElementById("mutAsal").value = rec.lokasi; }
+        notify(`Pallet valid (${rec.idPallet}).`);
       })
-      .catch(err => notify(err && err.message ? err.message : String(err), true));
+      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
+      .apiLookupPallet(val, mode, currentUser.role);
   }
 
   function addItem() {
-    runServer("addItem", {
-      sku: document.getElementById("sku").value.trim(),
-      nama: document.getElementById("nama").value.trim(),
-      satuan: document.getElementById("satuan").value,
-      panjang: toNum(document.getElementById("panjang").value, NaN),
-      lebar: toNum(document.getElementById("lebar").value, NaN),
-      tinggi: toNum(document.getElementById("tinggi").value, NaN)
-    }, "btnAddItem", msg => {
-      ["sku", "nama", "panjang", "lebar", "tinggi"].forEach(id => document.getElementById(id).value = "");
-      done(msg);
-    });
+    const data = { sku: sku.value.trim(), nama: nama.value.trim(), satuan: satuan.value, panjang: toNum(panjang.value, NaN), lebar: toNum(lebar.value, NaN), tinggi: toNum(tinggi.value, NaN) };
+    google.script.run.withSuccessHandler(m => { sku.value = nama.value = panjang.value = lebar.value = tinggi.value = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true)).apiAddItem(data, currentUser.role);
   }
 
   function addLocation() {
-    runServer("addLocation", {
-      kode: document.getElementById("kodeLokasi").value.trim(),
-      nama: document.getElementById("namaLokasi").value.trim(),
-      kapasitas: toNum(document.getElementById("kapasitas").value, NaN)
-    }, "btnAddLocation", msg => {
-      ["kodeLokasi", "namaLokasi", "kapasitas"].forEach(id => document.getElementById(id).value = "");
-      done(msg);
-    });
+    const data = { kode: kodeLokasi.value.trim(), nama: namaLokasi.value.trim(), kapasitas: toNum(kapasitas.value, NaN) };
+    google.script.run.withSuccessHandler(m => { kodeLokasi.value = namaLokasi.value = kapasitas.value = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true)).apiAddLocation(data, currentUser.role);
   }
 
   function suggestLocation() {
-    const sku = document.getElementById("inSKU").value;
-    runServer("suggestPutaway", { sku, qty: 1 }, "btnSuggestPutaway", list => {
-      const arr = Array.isArray(list) ? list : [];
-      document.getElementById("inLokasi").innerHTML = '<option value="">Pilih Lokasi</option>' + arr.map(l => `<option value="${esc(l.kode)}">${esc(l.kode)} - Sisa ${fmtNum(l.tersedia, 3)} CBM</option>`).join("");
-      document.getElementById("suggestions").textContent = arr.length ? "Lokasi tersedia: " + arr.map(x => x.kode).join(", ") : "Tidak ada lokasi dengan kapasitas yang cukup.";
-    });
+    google.script.run.withSuccessHandler(list => {
+      inLokasi.innerHTML = '<option value="">Pilih Lokasi</option>' + (list || []).map(l => `<option value="${esc(l.kode)}">${esc(l.kode)} - Sisa ${fmtNum(l.tersedia, 3)} CBM</option>`).join("");
+      suggestions.textContent = list && list.length ? "Lokasi tersedia: " + list.map(x => x.kode).join(", ") : "Tidak ada lokasi cukup.";
+    }).withFailureHandler(e => notify(e.message, true)).apiSuggestPutaway(inSKU.value, 1, currentUser.role);
   }
 
   function submitInbound() {
-    runServer("inbound", {
-      dokumen: document.getElementById("inDokumen").value,
-      idPallet: document.getElementById("inPalletId").value.trim(),
-      sku: document.getElementById("inSKU").value,
-      lokasi: document.getElementById("inLokasi").value,
-      qty: 1
-    }, "btnInbound", msg => {
-      ["inDokumen", "inPalletId"].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("inQty").value = 1;
-      document.getElementById("inLokasi").innerHTML = '<option value="">Pilih Lokasi</option>';
-      document.getElementById("suggestions").textContent = "";
-      done(msg);
-    });
+    google.script.run.withSuccessHandler(m => { inDokumen.value = inPalletId.value = ""; suggestions.textContent = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true))
+      .apiInbound({ dokumen: inDokumen.value, idPallet: inPalletId.value.trim(), sku: inSKU.value, lokasi: inLokasi.value, qty: 1 }, currentUser.role);
   }
 
   function submitOutbound() {
-    runServer("outbound", {
-      dokumen: document.getElementById("outDokumen").value,
-      idPallet: document.getElementById("outPalletId").value.trim(),
-      sku: document.getElementById("outSKU").value,
-      lokasi: document.getElementById("outLokasi").value,
-      qty: 1
-    }, "btnOutbound", msg => {
-      ["outDokumen", "outPalletId"].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("outQty").value = 1;
-      document.getElementById("outLokasi").value = "";
-      done(msg);
-    });
+    google.script.run.withSuccessHandler(m => { outDokumen.value = outPalletId.value = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true))
+      .apiOutbound({ dokumen: outDokumen.value, idPallet: outPalletId.value.trim(), sku: outSKU.value, lokasi: outLokasi.value, qty: 1 }, currentUser.role);
   }
 
   function submitTransfer() {
-    runServer("transfer", {
-      dokumen: document.getElementById("mutDokumen").value,
-      idPallet: document.getElementById("mutPalletId").value.trim(),
-      sku: document.getElementById("mutSKU").value,
-      asal: document.getElementById("mutAsal").value,
-      tujuan: document.getElementById("mutTujuan").value,
-      qty: 1
-    }, "btnTransfer", msg => {
-      ["mutDokumen", "mutPalletId"].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("mutQty").value = 1;
-      document.getElementById("mutAsal").value = "";
-      document.getElementById("mutTujuan").value = "";
-      done(msg);
-    });
+    google.script.run.withSuccessHandler(m => { mutDokumen.value = mutPalletId.value = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true))
+      .apiTransfer({ dokumen: mutDokumen.value, idPallet: mutPalletId.value.trim(), sku: mutSKU.value, asal: mutAsal.value, tujuan: mutTujuan.value, qty: 1 }, currentUser.role);
   }
 
-  function done(message) { notify(message); loadData(); }
-
-  function esc(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
-
-  window.addEventListener("resize", () => {
-    if (currentPage === "dashboard" && !document.getElementById("dashboard").classList.contains("hidden")) drawMovementChart();
-  });
+  function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  window.addEventListener("resize", () => { if (currentPage === "dashboard") drawMovementChart(); });
 </script>
+
 </body>
 </html>
