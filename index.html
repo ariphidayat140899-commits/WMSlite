@@ -1045,6 +1045,8 @@
     const activeBtn = document.getElementById("nav-" + page);
     if (activeBtn) { activeBtn.classList.add("active"); activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }
     if (page === "dashboard") setTimeout(drawMovementChart, 20);
+    if (page === "checker_task") renderCheckerTasks();
+    if (page === "inbound") renderInboundTaskTable();
     if (page === "outbound") { renderOutboundTaskTable(); validateOutboundScan(); }
     if (page === "mutasi") onMutasiPalletInput();
     if (page === "po_do") { updatePoCbmPreview(); initDoLinesEditor(false); }
@@ -1391,29 +1393,49 @@
   }
 
   /* CHECKER & OUTBOUND TASKS */
+  function isTaskDone(status) {
+    const st = String(status || "").trim().toUpperCase();
+    return st === "DONE" || st === "ACCEPTED";
+  }
+
+  function isCheckerRole() {
+    return String(currentUser?.role || "").trim().toLowerCase() === "checker";
+  }
+
+  function filterWaitingTasks(rows) {
+    const list = Array.isArray(rows) ? rows : [];
+    if (!isCheckerRole()) return list;
+    return list.filter(r => !isTaskDone(r?.status));
+  }
+
   function formatTaskStatus(status) {
-    const st = String(status || "").toUpperCase();
-    if (st === "DONE" || st === "ACCEPTED") {
+    if (isTaskDone(status)) {
       return '<span class="status-badge status-ok">DONE</span>';
     }
     return '<span class="status-badge status-warn">WAITING</span>';
   }
 
   function renderInboundTaskTable() {
-    const poRows = appData.poOrders || [];
+    const poRows = filterWaitingTasks(appData.poOrders || []);
     const el = document.getElementById("inboundTaskTable");
     if (!el) return;
+    const emptyMsg = isCheckerRole()
+      ? "Tidak ada tugas putaway berstatus WAITING."
+      : "Belum ada tugas putaway.";
     el.innerHTML =
       "<tr><th>No. PO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi Target</th><th>Status</th></tr>" +
       (poRows.length ? poRows.map(r =>
         `<tr><td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td><strong>${esc(r.palletId)}</strong></td><td>${esc(r.lokasi)}</td><td>${formatTaskStatus(r.status)}</td></tr>`
-      ).join("") : '<tr><td colspan="5">Belum ada tugas putaway.</td></tr>');
+      ).join("") : `<tr><td colspan="5">${emptyMsg}</td></tr>`);
   }
 
   function renderOutboundTaskTable() {
-    const doRows = appData.doOrders || [];
+    const doRows = filterWaitingTasks(appData.doOrders || []);
     const el = document.getElementById("outboundTaskTable");
     if (!el) return;
+    const emptyMsg = isCheckerRole()
+      ? "Tidak ada tugas outbound (DO) berstatus WAITING."
+      : "Belum ada tugas outbound (DO).";
     el.innerHTML =
       "<tr><th>NO DO</th><th>SKU</th><th>ID PALLET</th><th>LOKASI</th><th>NAMA TOKO</th><th>STATUS</th></tr>" +
       (doRows.length ? doRows.map(r => {
@@ -1430,7 +1452,7 @@
           `<td>${esc(toko)}</td>` +
           `<td>${formatTaskStatus(r.status)}</td>` +
         `</tr>`;
-      }).join("") : '<tr><td colspan="6">Belum ada tugas outbound (DO).</td></tr>');
+      }).join("") : `<tr><td colspan="6">${emptyMsg}</td></tr>`);
   }
 
   function fillOutboundFromTask(docNo, palletId, lokasi) {
@@ -1445,20 +1467,21 @@
   }
 
   function renderCheckerTasks() {
-    const poRows = appData.poOrders || [];
-    const doRows = appData.doOrders || [];
+    const poRows = filterWaitingTasks(appData.poOrders || []);
+    const doRows = filterWaitingTasks(appData.doOrders || []);
+    const checkerEmpty = isCheckerRole();
 
     document.getElementById("putawayTaskTable").innerHTML =
       "<tr><th>No. PO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Status</th></tr>" +
       (poRows.length ? poRows.map(r =>
         `<tr><td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td><strong>${esc(r.palletId)}</strong></td><td>${esc(r.lokasi)}</td><td>${formatTaskStatus(r.status)}</td></tr>`
-      ).join("") : '<tr><td colspan="5">Belum ada tugas putaway.</td></tr>');
+      ).join("") : `<tr><td colspan="5">${checkerEmpty ? "Tidak ada tugas putaway berstatus WAITING." : "Belum ada tugas putaway."}</td></tr>`);
 
     document.getElementById("pickingTaskTable").innerHTML =
       "<tr><th>No. DO</th><th>Nama Toko</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Status</th></tr>" +
       (doRows.length ? doRows.map(r =>
         `<tr><td>${esc(r.docNo)}</td><td>${esc(r.storeName || r.note || "-")}</td><td>${esc(r.sku)}</td><td><strong>${esc(r.palletId)}</strong></td><td>${esc(r.lokasi)}</td><td>${formatTaskStatus(r.status)}</td></tr>`
-      ).join("") : '<tr><td colspan="6">Belum ada tugas picking.</td></tr>');
+      ).join("") : `<tr><td colspan="6">${checkerEmpty ? "Tidak ada tugas picking berstatus WAITING." : "Belum ada tugas picking."}</td></tr>`);
   }
 
   /* QR FROM SERVER */
@@ -1728,7 +1751,7 @@
     const btn = document.getElementById("btnOutbound");
 
     const doMatch = (appData.doOrders || []).find(r =>
-      String(r.status || "").toUpperCase() !== "DONE" &&
+      !isTaskDone(r.status) &&
       palletId && String(r.palletId || "").trim().toLowerCase() === palletId.toLowerCase()
     );
 
@@ -1785,7 +1808,7 @@
         }
         if (mode === "OUTBOUND") {
           const doMatch = (appData.doOrders || []).find(r =>
-            String(r.status || "").toUpperCase() !== "DONE" &&
+            !isTaskDone(r.status) &&
             String(r.palletId || "").trim().toLowerCase() === String(rec.idPallet || "").toLowerCase()
           );
           if (doMatch && doMatch.docNo) document.getElementById("outDokumen").value = doMatch.docNo;
