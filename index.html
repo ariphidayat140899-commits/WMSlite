@@ -10,7 +10,8 @@
     // Konfigurasi Backend Apps Script Web App untuk GitHub Pages
     window.WMS_CONFIG = {
       apiUrl: "https://script.google.com/macros/s/AKfycbxJCheQS8k66kTMfyESvTUWzjgcU534XzDtmE5dZzaqRzuWVP7AWULGkaFkG5IgInw/exec",
-      storageKey: "wms_api_url_v1"
+      storageKey: "wms_api_url_v1",
+      timeoutMs: 25000
     };
   </script>
 
@@ -801,41 +802,88 @@
     return typeof google !== "undefined" && google && google.script && google.script.run;
   }
 
-  function getUrl() {
+  function getApiUrl() {
     try {
-      const saved = localStorage.getItem(window.WMS_CONFIG?.storageKey || "wms__url_v1");
+      const key = window.WMS_CONFIG?.storageKey || "wms_api_url_v1";
+      const saved = localStorage.getItem(key);
       if (saved && saved.trim()) return saved.trim();
     } catch (e) {}
-    return String(window.WMS_CONFIG?.Url || "").trim();
+    return String(window.WMS_CONFIG?.apiUrl || "").trim();
   }
 
-  function setUrl(url) {
-    try {
-      localStorage.setItem(window.WMS_CONFIG?.storageKey || "wms__url_v1", String(url || "").trim());
-    } catch (e) {}
+  function fetchWithTimeout(url, options, timeoutMs) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const ms = Math.max(5000, Number(timeoutMs) || 25000);
+    let timer = null;
+
+    const reqOptions = Object.assign({}, options || {});
+    if (controller) reqOptions.signal = controller.signal;
+
+    const fetchPromise = fetch(url, reqOptions);
+    if (!controller) return fetchPromise;
+
+    return new Promise((resolve, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error("Koneksi ke server backend timeout. Periksa jaringan atau status Apps Script."));
+      }, ms);
+
+      fetchPromise
+        .then(res => {
+          clearTimeout(timer);
+          resolve(res);
+        })
+        .catch(err => {
+          clearTimeout(timer);
+          if (err && err.name === "AbortError") {
+            reject(new Error("Koneksi ke server backend timeout."));
+          } else {
+            reject(err);
+          }
+        });
+    });
   }
 
-  function call(fnName, payload, role) {
+  function callApi(fnName, payload, role) {
     if (hasAppsScriptBridge()) {
       return new Promise((resolve, reject) => {
-        const runner = google.script.run
-          .withSuccessHandler(res => resolve(res))
-          .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))));
+        let settled = false;
+        const timeoutMs = Math.max(10000, Number(window.WMS_CONFIG?.timeoutMs) || 25000);
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          reject(new Error("Permintaan Apps Script timeout."));
+        }, timeoutMs);
 
-        if (fnName === "Login") runner.Login(payload);
-        else if (fnName === "apiInit") runner.apiInit(role);
-        else if (fnName === "apiDashboard") runner.apiDashboard(role);
-        else if (fnName === "apiAddItem") runner.apiAddItem(payload, role);
-        else if (fnName === "apiAddLocation") runner.apiAddLocation(payload, role);
-        else if (fnName === "apiSuggestPutaway") runner.apiSuggestPutaway(payload.sku, payload.qty, role);
-        else if (fnName === "apiGeneratePalletIds") runner.apiGeneratePalletIds(payload, role);
-        else if (fnName === "apiLookupPallet") runner.apiLookupPallet(payload.palletId, payload.mode, role);
-        else if (fnName === "apiCreatePO") runner.apiCreatePO(payload, role);
-        else if (fnName === "apiCreateDO") runner.apiCreateDO(payload, role);
-        else if (fnName === "apiInbound") runner.apiInbound(payload, role);
-        else if (fnName === "apiOutbound") runner.apiOutbound(payload, role);
-        else if (fnName === "apiTransfer") runner.apiTransfer(payload, role);
-        else reject(new Error("Fungsi tidak dikenal: " + fnName));
+        const done = (fn, arg) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          fn(arg);
+        };
+
+        const runner = google.script.run
+          .withSuccessHandler(res => done(resolve, res))
+          .withFailureHandler(err => done(reject, new Error(err && err.message ? err.message : String(err))));
+
+        try {
+          if (fnName === "apiLogin" || fnName === "Login") runner.Login(payload);
+          else if (fnName === "apiInit") runner.apiInit(role);
+          else if (fnName === "apiDashboard") runner.apiDashboard(role);
+          else if (fnName === "apiAddItem") runner.apiAddItem(payload, role);
+          else if (fnName === "apiAddLocation") runner.apiAddLocation(payload, role);
+          else if (fnName === "apiSuggestPutaway") runner.apiSuggestPutaway(payload.sku, payload.qty, role);
+          else if (fnName === "apiGeneratePalletIds") runner.apiGeneratePalletIds(payload, role);
+          else if (fnName === "apiLookupPallet") runner.apiLookupPallet(payload.palletId, payload.mode, role);
+          else if (fnName === "apiCreatePO") runner.apiCreatePO(payload, role);
+          else if (fnName === "apiCreateDO") runner.apiCreateDO(payload, role);
+          else if (fnName === "apiInbound") runner.apiInbound(payload, role);
+          else if (fnName === "apiOutbound") runner.apiOutbound(payload, role);
+          else if (fnName === "apiTransfer") runner.apiTransfer(payload, role);
+          else done(reject, new Error("Fungsi tidak dikenal: " + fnName));
+        } catch (err) {
+          done(reject, err);
+        }
       });
     }
 
@@ -846,6 +894,7 @@
 
     const actionMap = {
       apiLogin: "login",
+      Login: "login",
       apiInit: "init",
       apiDashboard: "dashboard",
       apiAddItem: "addItem",
@@ -863,18 +912,18 @@
     const action = actionMap[fnName];
     if (!action) return Promise.reject(new Error("Action tidak dikenal: " + fnName));
 
-    return fetch(apiUrl, {
+    return fetchWithTimeout(apiUrl, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action, payload: payload || {}, role: role || "" })
-    })
+    }, window.WMS_CONFIG?.timeoutMs || 25000)
       .then(async resp => {
         const text = await resp.text();
         let json;
         try {
           json = JSON.parse(text);
         } catch (e) {
-          throw new Error("Respons backend bukan JSON valid (cek izin akses Web App: Anyone).");
+          throw new Error("Respons backend bukan JSON valid (cek deployment & izin akses Web App: Anyone).");
         }
         if (!json || json.ok === false) {
           throw new Error((json && json.error) || "Permintaan API gagal.");
@@ -966,6 +1015,11 @@
     if (isSubmittingAction) return;
     const username = document.getElementById("loginUsername").value.trim();
     const password = document.getElementById("loginPassword").value.trim();
+    if (!username || !password) {
+      showLoginError("Username dan password wajib diisi.");
+      return;
+    }
+
     showLoginError("");
     isSubmittingAction = true;
     setButtonBusy("loginBtn", true, "Memeriksa...");
@@ -976,7 +1030,9 @@
         setButtonBusy("loginBtn", false);
         currentUser = session;
         applyRoleSession();
-        loadData();
+        loadData(err => {
+          if (err) notify("Login berhasil, tetapi gagal memuat data awal: " + err.message, true);
+        }, { immediate: true });
       })
       .catch(err => {
         isSubmittingAction = false;
@@ -990,7 +1046,9 @@
     if (currentUser && currentUser.role) clearLocalCache(currentUser.role);
     currentUser = null; currentPage = null; appData = {}; latestDashboard = {};
     itemNameMap = new Map(); palletMap = new Map();
+    isSubmittingAction = false;
     isRefreshingBackend = false;
+    setButtonBusy("loginBtn", false);
     setHeaderRefreshBusy(false);
     document.getElementById("loginPassword").value = "";
     document.getElementById("message").textContent = "";
@@ -1658,6 +1716,10 @@
   /* QR, SCANNER & FORM SUBMIT */
   function generateQrPallets() {
     const jumlah = Math.floor(toNum(document.getElementById("qrJumlah").value, 0));
+    if (!Number.isFinite(jumlah) || jumlah < 1 || jumlah > 200) {
+      notify("Jumlah ID Pallet harus antara 1 sampai 200.", true);
+      return;
+    }
     isSubmittingAction = true; setButtonBusy("btnGenQr", true, "Membuat QR...");
     callApi("apiGeneratePalletIds", { jumlah, username: currentUser.username }, currentUser.role)
       .then(res => { isSubmittingAction = false; setButtonBusy("btnGenQr", false); lastGeneratedPalletIds = res.ids || []; renderQrLabels(lastGeneratedPalletIds); clearLocalCache(currentUser.role); notify(res.message); loadData(null, { skipCache: true, immediate: true }); })
@@ -1830,17 +1892,59 @@
   }
 
   function addItem() {
-    const data = { sku: sku.value.trim(), nama: nama.value.trim(), satuan: satuan.value, panjang: toNum(panjang.value, NaN), lebar: toNum(lebar.value, NaN), tinggi: toNum(tinggi.value, NaN) };
+    const skuEl = document.getElementById("sku");
+    const namaEl = document.getElementById("nama");
+    const satuanEl = document.getElementById("satuan");
+    const pEl = document.getElementById("panjang");
+    const lEl = document.getElementById("lebar");
+    const tEl = document.getElementById("tinggi");
+
+    const data = {
+      sku: skuEl.value.trim(),
+      nama: namaEl.value.trim(),
+      satuan: satuanEl.value,
+      panjang: toNum(pEl.value, NaN),
+      lebar: toNum(lEl.value, NaN),
+      tinggi: toNum(tEl.value, NaN)
+    };
+    setButtonBusy("btnAddItem", true, "Menyimpan...");
     callApi("apiAddItem", data, currentUser.role)
-      .then(m => { sku.value = nama.value = panjang.value = lebar.value = tinggi.value = ""; clearLocalCache(currentUser.role); notify(m); loadData(null, { skipCache: true, immediate: true }); })
-      .catch(e => notify(e && e.message ? e.message : String(e), true));
+      .then(m => {
+        setButtonBusy("btnAddItem", false);
+        skuEl.value = namaEl.value = pEl.value = lEl.value = tEl.value = "";
+        clearLocalCache(currentUser.role);
+        notify(m);
+        loadData(null, { skipCache: true, immediate: true });
+      })
+      .catch(e => {
+        setButtonBusy("btnAddItem", false);
+        notify(e && e.message ? e.message : String(e), true);
+      });
   }
 
   function addLocation() {
-    const data = { kode: kodeLokasi.value.trim(), nama: namaLokasi.value.trim(), kapasitas: toNum(kapasitas.value, NaN) };
+    const kodeEl = document.getElementById("kodeLokasi");
+    const namaEl = document.getElementById("namaLokasi");
+    const kapEl = document.getElementById("kapasitas");
+
+    const data = {
+      kode: kodeEl.value.trim(),
+      nama: namaEl.value.trim(),
+      kapasitas: toNum(kapEl.value, NaN)
+    };
+    setButtonBusy("btnAddLocation", true, "Menyimpan...");
     callApi("apiAddLocation", data, currentUser.role)
-      .then(m => { kodeLokasi.value = namaLokasi.value = kapasitas.value = ""; clearLocalCache(currentUser.role); notify(m); loadData(null, { skipCache: true, immediate: true }); })
-      .catch(e => notify(e && e.message ? e.message : String(e), true));
+      .then(m => {
+        setButtonBusy("btnAddLocation", false);
+        kodeEl.value = namaEl.value = kapEl.value = "";
+        clearLocalCache(currentUser.role);
+        notify(m);
+        loadData(null, { skipCache: true, immediate: true });
+      })
+      .catch(e => {
+        setButtonBusy("btnAddLocation", false);
+        notify(e && e.message ? e.message : String(e), true);
+      });
   }
 
   function submitInbound() {
@@ -1898,11 +2002,14 @@
   function submitTransfer() {
     const palletId = document.getElementById("mutPalletId").value.trim();
     const sku = (document.getElementById("mutSkuCode").value || document.getElementById("mutSKU").value.split(" - ")[0] || "").trim();
+    const asal = document.getElementById("mutAsal").value;
+    const tujuan = document.getElementById("mutTujuan").value;
+
     if (!palletId) { notify("Scan atau isi QR ID Pallet terlebih dahulu.", true); return; }
     if (!sku) { notify("SKU belum terdeteksi dari Pallet ID. Scan/ketik Pallet ID yang valid.", true); return; }
 
     setButtonBusy("btnTransfer", true, "Memproses...");
-    callApi("apiTransfer", { dokumen: "", idPallet: palletId, sku: sku, asal: mutAsal.value, tujuan: mutTujuan.value, qty: 1 }, currentUser.role)
+    callApi("apiTransfer", { dokumen: "", idPallet: palletId, sku: sku, asal: asal, tujuan: tujuan, qty: 1 }, currentUser.role)
       .then(m => {
         setButtonBusy("btnTransfer", false);
         document.getElementById("mutPalletId").value = "";
