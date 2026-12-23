@@ -610,8 +610,6 @@
   <section id="qr_pallet" class="hidden">
     <div class="panel no-print">
       <h3>Generator QR ID Pallet &bull; Direct Print Kassen DT-369 (TSPL 203 DPI, 80x45mm)</h3>
-      <label for="qrJumlah">Jumlah ID Pallet yang Dibuat</label>
-      <input id="qrJumlah" type="number" min="1" max="200" value="10">
 
       <div class="form-grid" style="margin-bottom:8px;">
         <div>
@@ -625,7 +623,6 @@
       </div>
 
       <div class="qr-toolbar">
-        <button id="btnGenQr" onclick="generateQrPallets()">Generate QR Pallet</button>
         <button type="button" class="btn-ghost" onclick="connectBluetoothPrinter()">Connect Kassen DT-369 (BT)</button>
         <button type="button" class="btn-ok" id="btnPrintDirect" onclick="printQrLabels()">Print Langsung (TSPL)</button>
         <button type="button" class="btn-ghost" onclick="copyTsplPayload()">Salin TSPL</button>
@@ -1384,16 +1381,6 @@
     plot(series.inbound, "#dc2626"); plot(series.outbound, "#16a34a"); plot(series.transfer, "#2563eb");
   }
   function setTimeframe(tf) { currentTimeframe = tf; ["harian", "mingguan", "bulanan"].forEach(id => document.getElementById("tf-" + id).classList.toggle("active", id === tf)); drawMovementChart(); }
-
-  function generateQrPallets() {
-    const jumlah = Math.floor(toNum(document.getElementById("qrJumlah").value, 0));
-    if (!Number.isFinite(jumlah) || jumlah < 1 || jumlah > 200) { notify("Jumlah ID Pallet harus 1-200.", true); return; }
-    isSubmittingAction = true; setButtonBusy("btnGenQr", true, "Membuat QR...");
-    callApi("apiGeneratePalletIds", { jumlah, username: currentUser.username }, currentUser.role).then(res => {
-      isSubmittingAction = false; setButtonBusy("btnGenQr", false); lastGeneratedPalletIds = res.ids || []; renderQrLabels(lastGeneratedPalletIds); clearLocalCache(currentUser.role);
-      notify(res.message); loadData(null, { skipCache: true, immediate: true });
-    }).catch(err => { isSubmittingAction = false; setButtonBusy("btnGenQr", false); notify(err && err.message ? err.message : String(err), true); });
-  }
 
   function renderQrLabels(ids) {
     const grid = document.getElementById("qrLabelGrid");
