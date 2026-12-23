@@ -282,13 +282,38 @@
     }
     .po-rec-item button { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
 
+    /* QR LABEL: LEBIH BESAR & POSISI DI TENGAH */
     .qr-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
-    .qr-label-card { background: #ffffff; border: 1px dashed #94a3b8; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; min-height: 115px; }
-    .qr-code-box { display: flex; justify-content: center; align-items: center; flex: 0 0 auto; }
-    .qr-label-info { text-align: left; min-width: 0; }
-    .qr-id-text { font-weight: bold; font-size: 12px; color: #0f172a; word-break: break-all; }
-    .qr-sub-text { font-size: 11px; color: #64748b; margin-top: 3px; }
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+    .qr-label-card {
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      min-height: 185px;
+    }
+    .qr-code-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto;
+    }
+    .qr-code-box img,
+    .qr-code-box canvas {
+      display: block;
+      margin: 0 auto;
+      width: 148px !important;
+      height: 148px !important;
+    }
+    .qr-label-info { text-align: center; width: 100%; }
+    .qr-id-text { font-weight: bold; font-size: 12.5px; color: #0f172a; word-break: break-all; }
+    .qr-sub-text { font-size: 10.5px; color: #64748b; margin-top: 2px; }
 
     .scan-row { display: flex; gap: 8px; align-items: center; }
     .scan-row input { margin: 6px 0 12px; flex: 1; }
@@ -336,11 +361,101 @@
       .stock-search { width: 100%; }
     }
 
-    @page { size: 8cm 4.5cm; margin: 0; }
+    /* PRINT KASSEN DT369: 8cm (lebar) x 4.5cm (tinggi) */
+    @page {
+      size: 80mm 45mm;
+      margin: 0mm;
+    }
+
     @media print {
-      html, body { width: 8cm !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
-      header, .nav, #message, .no-print, .section-head { display: none !important; }
-      .qr-label-card { width: 8cm !important; height: 4.5cm !important; page-break-after: always !important; break-after: page !important; }
+      html, body {
+        width: 80mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+
+      header, .nav, #message, .no-print, .section-head, .panel > h3 {
+        display: none !important;
+      }
+
+      .container, .panel, #qr_pallet {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        width: 80mm !important;
+        max-width: 80mm !important;
+      }
+
+      .qr-grid {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .qr-label-card {
+        width: 80mm !important;
+        height: 45mm !important;
+        min-height: 45mm !important;
+        max-height: 45mm !important;
+        padding: 1.5mm 3mm !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        gap: 1.2mm !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .qr-label-card:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .qr-code-box {
+        width: 31mm !important;
+        height: 31mm !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 auto !important;
+      }
+
+      .qr-code-box img,
+      .qr-code-box canvas {
+        width: 31mm !important;
+        height: 31mm !important;
+        display: block !important;
+        margin: 0 auto !important;
+      }
+
+      .qr-label-info {
+        width: 100% !important;
+        text-align: center !important;
+      }
+
+      .qr-id-text {
+        font-size: 9.5pt !important;
+        line-height: 1.15 !important;
+        color: #000000 !important;
+      }
+
+      .qr-sub-text {
+        font-size: 7pt !important;
+        line-height: 1.1 !important;
+        color: #000000 !important;
+        margin-top: 0.5mm !important;
+      }
     }
   </style>
 </head>
@@ -1737,7 +1852,7 @@
       const info = document.createElement("div"); info.className = "qr-label-info";
       info.innerHTML = `<div class="qr-id-text">${esc(id)}</div><div class="qr-sub-text">1 ID = 1 PCS &bull; 4.5x8cm</div>`;
       card.appendChild(box); card.appendChild(info); frag.appendChild(card);
-      new QRCode(box, { text: id, width: 112, height: 112 });
+      new QRCode(box, { text: id, width: 156, height: 156, correctLevel: QRCode.CorrectLevel.M });
     });
     grid.appendChild(frag);
   }
