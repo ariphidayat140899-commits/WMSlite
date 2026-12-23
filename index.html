@@ -9,7 +9,7 @@
   <script>
     // Konfigurasi Backend Apps Script Web App untuk GitHub Pages
     window.WMS_CONFIG = {
-      apiUrl: "https://script.google.com/macros/s/AKfycbzBAo0p8R_989L3blEkAuSC1U8V6LFA8zKZ3tAVZTFh2DZVHk6SQz68txmydvmoujg/exec",
+      apiUrl: "https://script.google.com/macros/s/AKfycbxJCheQS8k66kTMfyESvTUWzjgcU534XzDtmE5dZzaqRzuWVP7AWULGkaFkG5IgInw/exec",
       storageKey: "wms_api_url_v1"
     };
   </script>
@@ -801,28 +801,28 @@
     return typeof google !== "undefined" && google && google.script && google.script.run;
   }
 
-  function getApiUrl() {
+  function getUrl() {
     try {
-      const saved = localStorage.getItem(window.WMS_CONFIG?.storageKey || "wms_api_url_v1");
+      const saved = localStorage.getItem(window.WMS_CONFIG?.storageKey || "wms__url_v1");
       if (saved && saved.trim()) return saved.trim();
     } catch (e) {}
-    return String(window.WMS_CONFIG?.apiUrl || "").trim();
+    return String(window.WMS_CONFIG?.Url || "").trim();
   }
 
-  function setApiUrl(url) {
+  function setUrl(url) {
     try {
-      localStorage.setItem(window.WMS_CONFIG?.storageKey || "wms_api_url_v1", String(url || "").trim());
+      localStorage.setItem(window.WMS_CONFIG?.storageKey || "wms__url_v1", String(url || "").trim());
     } catch (e) {}
   }
 
-  function callApi(fnName, payload, role) {
+  function call(fnName, payload, role) {
     if (hasAppsScriptBridge()) {
       return new Promise((resolve, reject) => {
         const runner = google.script.run
           .withSuccessHandler(res => resolve(res))
           .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))));
 
-        if (fnName === "apiLogin") runner.apiLogin(payload);
+        if (fnName === "Login") runner.Login(payload);
         else if (fnName === "apiInit") runner.apiInit(role);
         else if (fnName === "apiDashboard") runner.apiDashboard(role);
         else if (fnName === "apiAddItem") runner.apiAddItem(payload, role);
