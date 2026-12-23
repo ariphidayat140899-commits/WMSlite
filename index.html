@@ -6,6 +6,14 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
+  <script>
+    // Konfigurasi Backend Apps Script Web App untuk GitHub Pages
+    window.WMS_CONFIG = {
+      apiUrl: "https://script.google.com/macros/s/AKfycbzBAo0p8R_989L3blEkAuSC1U8V6LFA8zKZ3tAVZTFh2DZVHk6SQz68txmydvmoujg/exec",
+      storageKey: "wms_api_url_v1"
+    };
+  </script>
+
   <style>
     :root {
       --navy: #0f294a;
@@ -80,6 +88,31 @@
       color: #e2e8f0;
     }
 
+    .btn-refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-refresh:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
+    .btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-refresh.loading #refreshIcon {
+      display: inline-block;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     .btn-logout {
       background: rgba(220, 38, 38, 0.9);
       color: #ffffff;
@@ -143,7 +176,7 @@
     button:hover:not(:disabled) { opacity: 0.92; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-ok { background: var(--ok); padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-ok { background: var(--ok); padding: 11px 16px; font-size: 13px; border-radius: 10px; }
     .btn-danger { background: var(--danger); padding: 7px 11px; font-size: 12px; border-radius: 8px; }
 
     .nav button { background: rgba(30, 41, 59, 0.9); font-weight: 600; }
@@ -232,7 +265,21 @@
     label { font-size: 12.5px; font-weight: bold; color: #334155; }
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .helper-note { margin: -6px 0 12px; font-size: 12px; color: var(--muted); line-height: 1.45; }
-    #suggestions { margin: -4px 0 12px; font-size: 12px; color: var(--muted); }
+
+    .po-rec-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 10px; }
+    .po-rec-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .po-rec-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .po-rec-item button { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
 
     .qr-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
     .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
@@ -259,8 +306,6 @@
     #message { margin: 0 0 14px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; }
     #message:empty { display: none; }
 
-    .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-
     @media (max-width: 1024px) {
       .container { padding: 16px 18px 30px; }
       .cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -276,6 +321,7 @@
       header h2 { font-size: 15px; letter-spacing: 0.2px; white-space: nowrap; }
       .header-right { width: auto; flex-wrap: nowrap; gap: 6px; }
       .header-badge { padding: 4px 8px; font-size: 10.5px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .btn-refresh { padding: 4px 8px; font-size: 10.5px; }
       .btn-logout { padding: 4px 9px; font-size: 10.5px; }
       .container { padding: 10px 12px 28px; }
       .nav { flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-bottom: 12px; }
@@ -309,6 +355,10 @@
     <div class="header-right">
       <div class="header-badge" id="userBadge" style="display:none;">Role: -</div>
       <div class="header-badge" id="lastSync">Sinkronisasi: menunggu login</div>
+      <button class="btn-refresh hidden" id="refreshBtn" type="button" onclick="refreshBackendData()" title="Sinkronkan ulang data dari Google Sheets">
+        <span id="refreshIcon">&#8635;</span>
+        <span id="refreshText">Refresh</span>
+      </button>
       <button class="btn-logout hidden" id="logoutBtn" onclick="logout()">Logout</button>
     </div>
   </div>
@@ -361,7 +411,7 @@
   <section id="dashboard" class="hidden">
     <div class="section-head">
       <h3>Dashboard Warehouse</h3>
-      <button class="btn-ghost" id="btnRefreshDash" onclick="loadData()">Refresh Data</button>
+      <button class="btn-ghost" id="btnRefreshDash" onclick="loadData(null, { skipCache: true, immediate: true })">Refresh Data</button>
     </div>
 
     <div class="cards">
@@ -478,10 +528,19 @@
         <input id="poDocNo" placeholder="Contoh: PO-2026-001">
 
         <label>SKU</label>
-        <select id="poSku"></select>
+        <select id="poSku" onchange="updatePoCbmPreview()"></select>
 
-        <label>ID Pallet (kosongkan untuk auto-generate)</label>
-        <input id="poPalletId" placeholder="Contoh: PLT-20261222-001">
+        <label>Qty Masuk (pcs)</label>
+        <input id="poQty" type="number" min="1" max="200" value="1" oninput="updatePoCbmPreview()">
+
+        <div class="po-rec-toolbar">
+          <button type="button" class="btn-ghost" id="btnPoPutaway" onclick="suggestPoPutaway()">Rekomendasi Putaway</button>
+          <span class="pill" id="poCbmPreview">Estimasi: 0.000000 m&sup3;</span>
+        </div>
+        <div id="poPutawayList" class="po-rec-list"></div>
+
+        <label>ID Pallet (kosongkan untuk auto-generate sesuai Qty &amp; simpan ke QR ID Pallet)</label>
+        <input id="poPalletId" placeholder="Kosongkan untuk auto-generate (1 ID = 1 pcs)">
 
         <label>Lokasi Putaway</label>
         <select id="poLokasi"></select>
@@ -490,14 +549,37 @@
       </div>
 
       <div class="panel">
-        <h3>Buat Alokasi DO (Outbound / Picking)</h3>
-        <label>No. Dokumen DO</label>
-        <input id="doDocNo" placeholder="Contoh: DO-2026-001">
+        <h3>Buat Alokasi DO (Outbound / Picking - FIFO/FEFO)</h3>
+        <div class="form-grid">
+          <div>
+            <label>No. Dokumen DO</label>
+            <input id="doDocNo" placeholder="Contoh: DO-2026-001">
+          </div>
+          <div>
+            <label>Nama Toko</label>
+            <input id="doStoreName" placeholder="Contoh: Toko Berkah Jaya">
+          </div>
+        </div>
 
-        <label>Pilih Stok Aktif (SKU - Lokasi - Pallet)</label>
-        <select id="doStockSelect"></select>
+        <div class="table-wrap" style="margin-bottom:10px;">
+          <table id="doLinesTable" style="min-width:460px;">
+            <thead>
+              <tr>
+                <th style="width:52px;">#</th>
+                <th>SKU Barang</th>
+                <th style="width:110px;">Qty</th>
+                <th style="width:72px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="doLinesBody"></tbody>
+          </table>
+        </div>
 
-        <button id="btnCreateDO" onclick="submitCreateDO()">Simpan DO</button>
+        <div class="qr-toolbar">
+          <button type="button" class="btn-ghost" onclick="addDoLineRow()">+ Tambah Baris</button>
+          <button type="button" id="btnGenerateDO" class="btn-ok" onclick="submitGenerateDO()">Generate Alokasi FIFO/FEFO</button>
+        </div>
+        <div class="helper-note">Default tersedia 10 baris; SKU yang sama digabung &amp; dialokasikan otomatis FIFO/FEFO.</div>
       </div>
     </div>
 
@@ -517,13 +599,13 @@
     <div class="panel">
       <div class="section-head">
         <h3>Tugas Putaway (Dari PO)</h3>
-        <button class="btn-ghost" onclick="loadData()">Refresh</button>
+        <button class="btn-ghost" onclick="loadData(null, { skipCache: true, immediate: true })">Refresh</button>
       </div>
       <div class="table-wrap"><table id="putawayTaskTable"></table></div>
     </div>
 
     <div class="panel">
-      <h3>Tugas Picking (Dari DO)</h3>
+      <h3>Tugas Picking (Dari DO - FIFO/FEFO)</h3>
       <div class="table-wrap"><table id="pickingTaskTable"></table></div>
     </div>
   </section>
@@ -543,44 +625,83 @@
     </div>
     <div class="panel">
       <h3>Daftar Label QR Pallet</h3>
-      <div id="qrLabelGrid" class="qr-grid"><div class="qr-sub-text">Belum ada QR ID Pallet yang di-generate.</div></div>
+      <div id="qrLabelGrid" class="qr-grid"><div class="qr-sub-text">Belum ada QR ID Pallet.</div></div>
     </div>
   </section>
 
-  <!-- INBOUND -->
+  <!-- INBOUND & TUGAS PUTAWAY -->
   <section id="inbound" class="hidden">
     <div class="panel">
-      <h3>Transaksi Inbound</h3>
-      <label>No Dokumen</label><input id="inDokumen">
-      <label>QR ID Pallet (1 ID = 1 Pcs)</label>
+      <h3>Tugas Putaway &amp; Proses Inbound</h3>
+      <label>No Dokumen (otomatis terisi jika cocok dengan PO)</label>
+      <input id="inDokumen" placeholder="Contoh: PO-122-202610-0014">
+
+      <label>1. Scan QR Barang (ID Pallet)</label>
       <div class="scan-row">
         <input id="inPalletId" placeholder="Scan atau ketik ID Pallet" onchange="onPalletScanned('inPalletId', 'INBOUND')">
-        <button type="button" class="btn-scan" onclick="openQrScanner('inPalletId', 'INBOUND')">Scan QR</button>
+        <button type="button" class="btn-scan" onclick="openQrScanner('inPalletId', 'INBOUND')">Scan QR Barang</button>
       </div>
-      <label>SKU</label><select id="inSKU"></select>
-      <label>Qty Masuk (Terkunci 1 Pcs / ID Pallet)</label><input id="inQty" type="number" value="1" readonly>
-      <button id="btnSuggestPutaway" onclick="suggestLocation()">Rekomendasi Putaway</button>
-      <label>Pilih Lokasi</label><select id="inLokasi"></select>
-      <div id="suggestions"></div>
-      <button id="btnInbound" onclick="submitInbound()">Proses Inbound</button>
+
+      <label>2. Scan QR Alamat (Lokasi Putaway)</label>
+      <div class="scan-row">
+        <input id="inLokasiScan" placeholder="Scan atau ketik Kode Lokasi (contoh: A4)" oninput="syncLokasiFromScan()">
+        <button type="button" class="btn-scan" onclick="openQrScanner('inLokasiScan', 'LOKASI')">Scan QR Alamat</button>
+      </div>
+
+      <label>SKU (otomatis terisi dari PO/Pallet)</label>
+      <select id="inSKU"></select>
+
+      <label>Konfirmasi Lokasi</label>
+      <select id="inLokasi"></select>
+
+      <label>Qty Masuk (Terkunci 1 Pcs / ID Pallet)</label>
+      <input id="inQty" type="number" value="1" readonly>
+
+      <button id="btnInbound" class="btn-ok" onclick="submitInbound()">Accept Putaway &amp; Inbound</button>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <h3>Daftar Tugas Putaway (Dari PO)</h3>
+        <button class="btn-ghost" onclick="loadData(null, { skipCache: true, immediate: true })">Refresh</button>
+      </div>
+      <div class="table-wrap"><table id="inboundTaskTable"></table></div>
     </div>
   </section>
 
   <!-- OUTBOUND -->
   <section id="outbound" class="hidden">
     <div class="panel">
-      <h3>Transaksi Outbound</h3>
-      <label>No Dokumen</label><input id="outDokumen">
-      <label>QR ID Pallet (1 ID = 1 Pcs)</label>
+      <h3>Checkout Outbound (Scan QR Barang &amp; QR Alamat)</h3>
+      <label>No Dokumen DO (opsional, otomatis terisi jika cocok)</label>
+      <input id="outDokumen" placeholder="Contoh: DO-2026-001">
+
+      <label>1. Scan QR Barang (ID Pallet)</label>
       <div class="scan-row">
         <input id="outPalletId" placeholder="Scan atau ketik ID Pallet" onchange="onPalletScanned('outPalletId', 'OUTBOUND')">
-        <button type="button" class="btn-scan" onclick="openQrScanner('outPalletId', 'OUTBOUND')">Scan QR</button>
+        <button type="button" class="btn-scan" onclick="openQrScanner('outPalletId', 'OUTBOUND')">Scan QR Barang</button>
       </div>
-      <label>SKU</label><select id="outSKU" onchange="updateOutboundLocations()"></select>
-      <label>Lokasi</label><select id="outLokasi"></select>
-      <div class="helper-note" id="outLokasiInfo">Scan QR ID Pallet atau pilih SKU terlebih dahulu.</div>
-      <label>Qty Keluar (Terkunci 1 Pcs / ID Pallet)</label><input id="outQty" type="number" value="1" readonly>
-      <button id="btnOutbound" onclick="submitOutbound()">Proses Outbound</button>
+
+      <label>2. Scan QR Alamat (Lokasi Picking)</label>
+      <div class="scan-row">
+        <input id="outLokasiScan" placeholder="Scan atau ketik Kode Lokasi" oninput="validateOutboundScan()">
+        <button type="button" class="btn-scan" onclick="openQrScanner('outLokasiScan', 'OUT_LOKASI')">Scan QR Alamat</button>
+      </div>
+
+      <div class="helper-note" id="outLokasiInfo">Scan QR Barang dan QR Alamat untuk verifikasi kesesuaian.</div>
+
+      <label>Qty Keluar (Terkunci 1 Pcs / ID Pallet)</label>
+      <input id="outQty" type="number" value="1" readonly>
+
+      <button id="btnOutbound" class="btn-ok" onclick="submitOutbound()">Checkout Outbound</button>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <h3>Daftar Tugas Outbound (Dari DO)</h3>
+        <button class="btn-ghost" onclick="loadData(null, { skipCache: true, immediate: true })">Refresh</button>
+      </div>
+      <div class="table-wrap"><table id="outboundTaskTable"></table></div>
     </div>
   </section>
 
@@ -588,13 +709,16 @@
   <section id="mutasi" class="hidden">
     <div class="panel">
       <h3>Mutasi Barang</h3>
-      <label>No Dokumen</label><input id="mutDokumen">
       <label>QR ID Pallet (1 ID = 1 Pcs)</label>
       <div class="scan-row">
-        <input id="mutPalletId" placeholder="Scan atau ketik ID Pallet" onchange="onPalletScanned('mutPalletId', 'MUTASI')">
+        <input id="mutPalletId" placeholder="Scan atau ketik ID Pallet"
+               oninput="onMutasiPalletInput()"
+               onchange="onPalletScanned('mutPalletId', 'MUTASI')">
         <button type="button" class="btn-scan" onclick="openQrScanner('mutPalletId', 'MUTASI')">Scan QR</button>
       </div>
-      <label>SKU</label><select id="mutSKU"></select>
+      <label>SKU (Otomatis setelah scan Pallet ID)</label>
+      <input id="mutSKU" readonly placeholder="Otomatis terisi setelah scan Pallet ID">
+      <input id="mutSkuCode" type="hidden">
       <label>Lokasi Asal</label><select id="mutAsal"></select>
       <label>Lokasi Tujuan</label><select id="mutTujuan"></select>
       <label>Qty (Terkunci 1 Pcs / ID Pallet)</label><input id="mutQty" type="number" value="1" readonly>
@@ -609,7 +733,7 @@
         <h3>Stock Balance per SKU dan Lokasi</h3>
         <div class="stock-controls">
           <input id="stockSearch" class="stock-search" placeholder="Cari SKU, barang, lokasi, atau pallet..." oninput="onStockSearchInput()">
-          <button class="btn-ghost" onclick="loadData()">Refresh</button>
+          <button class="btn-ghost" onclick="loadData(null, { skipCache: true, immediate: true })">Refresh</button>
         </div>
       </div>
       <div class="table-wrap"><table id="stockTable"></table></div>
@@ -634,7 +758,7 @@
 <!-- MODAL SCAN QR -->
 <div id="qrScannerModal" class="scanner-modal hidden">
   <div class="scanner-box">
-    <h4 style="margin:0 0 10px;">Scan QR ID Pallet</h4>
+    <h4 style="margin:0 0 10px;">Scan QR</h4>
     <div id="qrReader" style="width:100%;"></div>
     <div style="margin-top:12px; text-align:right;">
       <button type="button" class="btn-ghost" onclick="closeQrScanner()">Tutup Kamera</button>
@@ -649,17 +773,115 @@
     visitor: ["dashboard", "stock"]
   };
 
+  const DO_INITIAL_ROWS = 10;
+  const CACHE_TTL_MS = 60000;
+
   let currentUser = null;
   let currentPage = null;
   let appData = {};
   let latestDashboard = {};
+  let itemNameMap = new Map();
+  let palletMap = new Map();
   let currentTimeframe = "harian";
   let currentTrxFilter = "ALL";
   let isSubmittingAction = false;
+  let isRefreshingBackend = false;
+
+  let loadDataTimer = null;
+  let isLoadingData = false;
+  let pendingLoadCallbacks = [];
+  let skipCacheNextLoad = false;
 
   let html5QrScanner = null;
   let btWriteChar = null;
   let lastGeneratedPalletIds = [];
+
+  /* ================= ADAPTER APPS SCRIPT & GITHUB PAGES ================= */
+  function hasAppsScriptBridge() {
+    return typeof google !== "undefined" && google && google.script && google.script.run;
+  }
+
+  function getApiUrl() {
+    try {
+      const saved = localStorage.getItem(window.WMS_CONFIG?.storageKey || "wms_api_url_v1");
+      if (saved && saved.trim()) return saved.trim();
+    } catch (e) {}
+    return String(window.WMS_CONFIG?.apiUrl || "").trim();
+  }
+
+  function setApiUrl(url) {
+    try {
+      localStorage.setItem(window.WMS_CONFIG?.storageKey || "wms_api_url_v1", String(url || "").trim());
+    } catch (e) {}
+  }
+
+  function callApi(fnName, payload, role) {
+    if (hasAppsScriptBridge()) {
+      return new Promise((resolve, reject) => {
+        const runner = google.script.run
+          .withSuccessHandler(res => resolve(res))
+          .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))));
+
+        if (fnName === "apiLogin") runner.apiLogin(payload);
+        else if (fnName === "apiInit") runner.apiInit(role);
+        else if (fnName === "apiDashboard") runner.apiDashboard(role);
+        else if (fnName === "apiAddItem") runner.apiAddItem(payload, role);
+        else if (fnName === "apiAddLocation") runner.apiAddLocation(payload, role);
+        else if (fnName === "apiSuggestPutaway") runner.apiSuggestPutaway(payload.sku, payload.qty, role);
+        else if (fnName === "apiGeneratePalletIds") runner.apiGeneratePalletIds(payload, role);
+        else if (fnName === "apiLookupPallet") runner.apiLookupPallet(payload.palletId, payload.mode, role);
+        else if (fnName === "apiCreatePO") runner.apiCreatePO(payload, role);
+        else if (fnName === "apiCreateDO") runner.apiCreateDO(payload, role);
+        else if (fnName === "apiInbound") runner.apiInbound(payload, role);
+        else if (fnName === "apiOutbound") runner.apiOutbound(payload, role);
+        else if (fnName === "apiTransfer") runner.apiTransfer(payload, role);
+        else reject(new Error("Fungsi tidak dikenal: " + fnName));
+      });
+    }
+
+    const apiUrl = getApiUrl();
+    if (!apiUrl) {
+      return Promise.reject(new Error("URL Web App Apps Script belum dikonfigurasi."));
+    }
+
+    const actionMap = {
+      apiLogin: "login",
+      apiInit: "init",
+      apiDashboard: "dashboard",
+      apiAddItem: "addItem",
+      apiAddLocation: "addLocation",
+      apiSuggestPutaway: "suggestPutaway",
+      apiGeneratePalletIds: "generatePalletIds",
+      apiLookupPallet: "lookupPallet",
+      apiCreatePO: "createPO",
+      apiCreateDO: "createDO",
+      apiInbound: "inbound",
+      apiOutbound: "outbound",
+      apiTransfer: "transfer"
+    };
+
+    const action = actionMap[fnName];
+    if (!action) return Promise.reject(new Error("Action tidak dikenal: " + fnName));
+
+    return fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action, payload: payload || {}, role: role || "" })
+    })
+      .then(async resp => {
+        const text = await resp.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch (e) {
+          throw new Error("Respons backend bukan JSON valid (cek izin akses Web App: Anyone).");
+        }
+        if (!json || json.ok === false) {
+          throw new Error((json && json.error) || "Permintaan API gagal.");
+        }
+        return json.data;
+      });
+  }
 
   function toNum(val, fallback = 0) {
     if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
@@ -683,6 +905,57 @@
     }
   }
 
+  function setHeaderRefreshBusy(busy) {
+    const btn = document.getElementById("refreshBtn");
+    const textEl = document.getElementById("refreshText");
+    if (!btn) return;
+    btn.disabled = busy;
+    btn.classList.toggle("loading", busy);
+    if (textEl) textEl.textContent = busy ? "Memuat..." : "Refresh";
+  }
+
+  function cacheKey(role) {
+    return "wms_cache_v1_" + String(role || "guest").toLowerCase();
+  }
+
+  function readLocalCache(role) {
+    try {
+      const raw = sessionStorage.getItem(cacheKey(role));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.ts || (Date.now() - parsed.ts) > CACHE_TTL_MS) return null;
+      return parsed.data || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeLocalCache(role, data) {
+    try {
+      sessionStorage.setItem(cacheKey(role), JSON.stringify({ ts: Date.now(), data }));
+    } catch (e) {}
+  }
+
+  function clearLocalCache(role) {
+    try {
+      if (role) sessionStorage.removeItem(cacheKey(role));
+    } catch (e) {}
+  }
+
+  function rebuildIndexes() {
+    itemNameMap = new Map();
+    (appData.items || []).forEach(i => {
+      const key = String(i.SKU || "").trim().toUpperCase();
+      if (key) itemNameMap.set(key, { nama: String(i.NAMA_BARANG || "-"), cbm: toNum(i.CBM_UNIT, 0) });
+    });
+
+    palletMap = new Map();
+    (appData.pallets || []).forEach(p => {
+      const key = String(p.ID_PALLET || "").trim().toUpperCase();
+      if (key) palletMap.set(key, p);
+    });
+  }
+
   function showLoginError(msg) {
     const box = document.getElementById("loginMessage");
     if (!msg) { box.style.display = "none"; box.textContent = ""; return; }
@@ -697,30 +970,34 @@
     isSubmittingAction = true;
     setButtonBusy("loginBtn", true, "Memeriksa...");
 
-    google.script.run
-      .withSuccessHandler(session => {
+    callApi("apiLogin", { username, password }, "")
+      .then(session => {
         isSubmittingAction = false;
         setButtonBusy("loginBtn", false);
         currentUser = session;
         applyRoleSession();
         loadData();
       })
-      .withFailureHandler(err => {
+      .catch(err => {
         isSubmittingAction = false;
         setButtonBusy("loginBtn", false);
         showLoginError(err && err.message ? err.message : String(err));
-      })
-      .apiLogin({ username, password });
+      });
   }
 
   function logout() {
     closeQrScanner();
+    if (currentUser && currentUser.role) clearLocalCache(currentUser.role);
     currentUser = null; currentPage = null; appData = {}; latestDashboard = {};
+    itemNameMap = new Map(); palletMap = new Map();
+    isRefreshingBackend = false;
+    setHeaderRefreshBusy(false);
     document.getElementById("loginPassword").value = "";
     document.getElementById("message").textContent = "";
     document.getElementById("appShell").classList.add("hidden");
     document.getElementById("loginScreen").classList.remove("hidden");
     document.getElementById("userBadge").style.display = "none";
+    document.getElementById("refreshBtn").classList.add("hidden");
     document.getElementById("logoutBtn").classList.add("hidden");
     document.getElementById("lastSync").textContent = "Sinkronisasi: menunggu login";
   }
@@ -740,6 +1017,7 @@
     const badge = document.getElementById("userBadge");
     badge.style.display = "inline-block";
     badge.textContent = `${currentUser.nama || currentUser.username} (${String(currentUser.role).toUpperCase()})`;
+    document.getElementById("refreshBtn").classList.remove("hidden");
     document.getElementById("logoutBtn").classList.remove("hidden");
 
     const allPages = ["dashboard", "barang", "lokasi", "po_do", "checker_task", "qr_pallet", "inbound", "outbound", "mutasi", "stock"];
@@ -767,7 +1045,10 @@
     const activeBtn = document.getElementById("nav-" + page);
     if (activeBtn) { activeBtn.classList.add("active"); activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }
     if (page === "dashboard") setTimeout(drawMovementChart, 20);
-    if (page === "outbound") updateOutboundLocations();
+    if (page === "outbound") { renderOutboundTaskTable(); validateOutboundScan(); }
+    if (page === "mutasi") onMutasiPalletInput();
+    if (page === "po_do") { updatePoCbmPreview(); initDoLinesEditor(false); }
+    if (page === "qr_pallet") renderQrFromServer();
   }
 
   function notify(message, error = false) {
@@ -781,47 +1062,152 @@
     document.getElementById("lastSync").textContent = "Update terakhir: " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   }
 
-  function loadData() {
-    if (!currentUser || !currentUser.role) return;
+  function applyLoadedData(data) {
+    appData = data || {};
+    rebuildIndexes();
+    updateSyncTime();
     const allowed = getAllowedPages();
 
-    google.script.run
-      .withSuccessHandler(data => {
-        appData = data || {};
-        updateSyncTime();
-        fillDropdowns();
-        renderItems();
-        renderLocations();
-        renderPoDoTables();
-        renderCheckerTasks();
-        renderStock();
-        renderTransactionHistory();
-        if (allowed.includes("dashboard")) {
-          renderDashboardSummaries();
-          drawMovementChart();
-          loadDashboard();
-        }
-      })
-      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
-      .apiInit(currentUser.role);
+    requestAnimationFrame(() => {
+      fillDropdowns();
+      renderItems();
+      renderLocations();
+      renderPoDoTables();
+      renderCheckerTasks();
+      renderInboundTaskTable();
+      renderOutboundTaskTable();
+      renderQrFromServer();
+      renderStock();
+      renderTransactionHistory();
+      updatePoCbmPreview();
+      validateOutboundScan();
+      onMutasiPalletInput();
+      if (allowed.includes("dashboard")) {
+        renderDashboardSummaries();
+        drawMovementChart();
+        loadDashboard();
+      }
+    });
+  }
+
+  function loadData(onDone, opts = {}) {
+    if (!currentUser || !currentUser.role) {
+      if (typeof onDone === "function") onDone(new Error("Sesi login tidak aktif."));
+      return;
+    }
+    if (typeof onDone === "function") pendingLoadCallbacks.push(onDone);
+    if (opts.skipCache) skipCacheNextLoad = true;
+
+    if (!skipCacheNextLoad && !appData.items) {
+      const cached = readLocalCache(currentUser.role);
+      if (cached) applyLoadedData(cached);
+    }
+
+    if (loadDataTimer) clearTimeout(loadDataTimer);
+    loadDataTimer = setTimeout(() => {
+      loadDataTimer = null;
+      if (isLoadingData) return;
+      isLoadingData = true;
+      skipCacheNextLoad = false;
+
+      const callbacks = pendingLoadCallbacks.splice(0, pendingLoadCallbacks.length);
+      const flush = (err, res) => callbacks.forEach(cb => cb(err, res));
+
+      callApi("apiInit", {}, currentUser.role)
+        .then(data => {
+          isLoadingData = false;
+          writeLocalCache(currentUser.role, data);
+          applyLoadedData(data);
+          flush(null, data);
+        })
+        .catch(err => {
+          isLoadingData = false;
+          const msg = err && err.message ? err.message : String(err);
+          notify(msg, true);
+          flush(new Error(msg));
+        });
+    }, opts.immediate ? 0 : 80);
+  }
+
+  function refreshBackendData() {
+    if (!currentUser || !currentUser.role || isRefreshingBackend) return;
+    isRefreshingBackend = true;
+    setHeaderRefreshBusy(true);
+    clearLocalCache(currentUser.role);
+
+    loadData(err => {
+      isRefreshingBackend = false;
+      setHeaderRefreshBusy(false);
+      if (!err) notify("Data backend berhasil disinkronkan.");
+    }, { skipCache: true, immediate: true });
   }
 
   function getItemName(sku) {
-    const found = (appData.items || []).find(i => String(i.SKU || "").trim() === String(sku || "").trim());
-    return found && found.NAMA_BARANG ? String(found.NAMA_BARANG) : "-";
+    const key = String(sku || "").trim().toUpperCase();
+    const found = itemNameMap.get(key);
+    return found ? found.nama : "-";
   }
 
-  function getLocationName(code) {
-    const found = (appData.locations || []).find(l => String(l.KODE_LOKASI || "").trim() === String(code || "").trim());
-    return found && found.NAMA_LOKASI ? String(found.NAMA_LOKASI) : "";
+  function getItemCbmUnit(sku) {
+    const key = String(sku || "").trim().toUpperCase();
+    const found = itemNameMap.get(key);
+    return found ? found.cbm : 0;
+  }
+
+  function buildSkuOptionsHtml(selectedVal) {
+    const items = appData.items || [];
+    return '<option value="">Pilih SKU</option>' + items.map(i => {
+      const sel = String(i.SKU) === String(selectedVal) ? " selected" : "";
+      return `<option value="${esc(i.SKU)}"${sel}>${esc(i.SKU)} - ${esc(i.NAMA_BARANG)}</option>`;
+    }).join("");
+  }
+
+  function initDoLinesEditor(resetRows) {
+    const tbody = document.getElementById("doLinesBody");
+    if (!tbody) return;
+    if (resetRows || tbody.children.length === 0) {
+      tbody.innerHTML = "";
+      for (let i = 0; i < DO_INITIAL_ROWS; i++) addDoLineRow();
+    } else {
+      tbody.querySelectorAll(".do-sku-select").forEach(sel => {
+        const cur = sel.value;
+        sel.innerHTML = buildSkuOptionsHtml(cur);
+      });
+    }
+  }
+
+  function addDoLineRow() {
+    const tbody = document.getElementById("doLinesBody");
+    if (!tbody) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="do-row-num"></td>
+      <td><select class="do-sku-select">${buildSkuOptionsHtml("")}</select></td>
+      <td><input class="do-qty-input" type="number" min="1" placeholder="0" style="margin:0;padding:8px;"></td>
+      <td><button type="button" class="btn-danger" onclick="removeDoLineRow(this)">Hapus</button></td>
+    `;
+    tbody.appendChild(tr);
+    renumberDoLines();
+  }
+
+  function removeDoLineRow(btn) {
+    const tbody = document.getElementById("doLinesBody");
+    if (!tbody || tbody.children.length <= 1) return;
+    btn.closest("tr").remove();
+    renumberDoLines();
+  }
+
+  function renumberDoLines() {
+    document.querySelectorAll("#doLinesBody .do-row-num").forEach((td, idx) => {
+      td.textContent = String(idx + 1);
+    });
   }
 
   function fillDropdowns() {
     const items = appData.items || [];
     const locations = appData.locations || [];
-    const stock = (appData.stock || []).filter(s => toNum(s.QTY, 0) > 0);
 
-    ["inSKU", "outSKU", "mutSKU", "poSku"].forEach(id => {
+    ["inSKU", "poSku"].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       const prev = el.value;
@@ -837,93 +1223,156 @@
       if (prev) el.value = prev;
     });
 
-    const doSelect = document.getElementById("doStockSelect");
-    if (doSelect) {
-      doSelect.innerHTML = '<option value="">Pilih Stok Aktif</option>' + stock.map((s, idx) =>
-        `<option value="${idx}">${esc(s.SKU)} (${esc(getItemName(s.SKU))}) - ${esc(s.LOKASI)} - Pallet: ${esc(s.ID_PALLET || "-")} (Qty: ${fmtNum(s.QTY, 0)})</option>`
-      ).join("");
-    }
-
-    updateOutboundLocations();
-  }
-
-  function updateOutboundLocations() {
-    const skuSelect = document.getElementById("outSKU");
-    const locSelect = document.getElementById("outLokasi");
-    const infoBox = document.getElementById("outLokasiInfo");
-    if (!skuSelect || !locSelect) return;
-
-    const selectedSku = String(skuSelect.value || "").trim();
-    const locMap = new Map();
-    (appData.stock || []).forEach(r => {
-      const sku = String(r.SKU || "").trim(), loc = String(r.LOKASI || "").trim(), qty = toNum(r.QTY, 0);
-      if (selectedSku && sku === selectedSku && loc && qty > 0) locMap.set(loc, (locMap.get(loc) || 0) + qty);
-    });
-
-    if (!selectedSku) {
-      locSelect.innerHTML = '<option value="">Pilih SKU terlebih dahulu</option>';
-      if (infoBox) infoBox.textContent = "Scan QR ID Pallet atau pilih SKU terlebih dahulu.";
-      return;
-    }
-    if (!locMap.size) {
-      locSelect.innerHTML = '<option value="">Tidak ada lokasi dengan stok SKU ini</option>';
-      if (infoBox) infoBox.textContent = "SKU " + selectedSku + " tidak memiliki stok.";
-      return;
-    }
-    locSelect.innerHTML = '<option value="">Pilih Lokasi</option>' + Array.from(locMap.entries()).map(([kode, qty]) =>
-      `<option value="${esc(kode)}">${esc(kode)} (Stok: ${fmtNum(qty, 0)})</option>`
-    ).join("");
-    if (infoBox) infoBox.textContent = "Menampilkan " + locMap.size + " lokasi tersedia.";
+    initDoLinesEditor(false);
   }
 
   /* PO / DO */
+  function updatePoCbmPreview() {
+    const sku = (document.getElementById("poSku")?.value || "").trim();
+    const qty = Math.max(0, Math.floor(toNum(document.getElementById("poQty")?.value, 0)));
+    const totalCbm = getItemCbmUnit(sku) * qty;
+    const badge = document.getElementById("poCbmPreview");
+    if (badge) badge.textContent = `Estimasi: ${fmtNum(totalCbm, 6)} m\u00b3`;
+  }
+
+  function suggestPoPutaway() {
+    const sku = (document.getElementById("poSku")?.value || "").trim();
+    const qty = Math.floor(toNum(document.getElementById("poQty")?.value, 0));
+    const listBox = document.getElementById("poPutawayList");
+    updatePoCbmPreview();
+
+    if (!sku || qty < 1) {
+      notify("Pilih SKU dan isi Qty minimal 1 untuk rekomendasi putaway.", true);
+      return;
+    }
+
+    setButtonBusy("btnPoPutaway", true, "Mencari...");
+    callApi("apiSuggestPutaway", { sku, qty }, currentUser.role)
+      .then(list => {
+        setButtonBusy("btnPoPutaway", false);
+        const rows = Array.isArray(list) ? list : [];
+        if (!rows.length) {
+          listBox.innerHTML = '<div class="helper-note">Tidak ada lokasi aktif yang cukup untuk kubikasi ini.</div>';
+          return;
+        }
+        listBox.innerHTML = rows.map(loc => `
+          <div class="po-rec-item">
+            <div>
+              <strong>${esc(loc.kode)}</strong> - ${esc(loc.nama || "")}<br>
+              <span class="helper-note" style="margin:0;">Sisa: ${fmtNum(loc.tersedia, 4)} m&sup3; / Kapasitas: ${fmtNum(loc.kapasitas, 4)} m&sup3;</span>
+            </div>
+            <button type="button" class="btn-ok" onclick="applyPoLocation('${esc(loc.kode)}')">Pakai</button>
+          </div>
+        `).join("");
+      })
+      .catch(err => {
+        setButtonBusy("btnPoPutaway", false);
+        notify(err && err.message ? err.message : String(err), true);
+      });
+  }
+
+  function applyPoLocation(kode) {
+    const sel = document.getElementById("poLokasi");
+    if (sel) sel.value = kode;
+    notify("Lokasi putaway dipilih: " + kode);
+  }
+
   function submitCreatePO() {
     const docNo = document.getElementById("poDocNo").value.trim();
     const sku = document.getElementById("poSku").value.trim();
     const lokasi = document.getElementById("poLokasi").value.trim();
-    let palletId = document.getElementById("poPalletId").value.trim();
+    const qty = Math.floor(toNum(document.getElementById("poQty").value, 0));
+    const palletInput = document.getElementById("poPalletId").value.trim();
 
     if (!docNo || !sku || !lokasi) { notify("Lengkapi No. PO, SKU, dan Lokasi Putaway.", true); return; }
-    if (!palletId) palletId = "PLT-PO-" + Date.now().toString().slice(-6);
+    if (!Number.isFinite(qty) || qty < 1 || qty > 200) { notify("Qty PO harus antara 1 sampai 200.", true); return; }
 
     isSubmittingAction = true;
     setButtonBusy("btnCreatePO", true, "Menyimpan...");
-    google.script.run
-      .withSuccessHandler(msg => {
-        isSubmittingAction = false; setButtonBusy("btnCreatePO", false);
-        document.getElementById("poDocNo").value = "";
-        document.getElementById("poPalletId").value = "";
-        notify(msg); loadData();
+
+    const savePoWithIds = (palletIds) => {
+      const items = palletIds.map(palletId => ({ sku, palletId, lokasi }));
+      callApi("apiCreatePO", { docNo, qty, items }, currentUser.role)
+        .then(msg => {
+          isSubmittingAction = false;
+          setButtonBusy("btnCreatePO", false);
+          document.getElementById("poDocNo").value = "";
+          document.getElementById("poPalletId").value = "";
+          document.getElementById("poPutawayList").innerHTML = "";
+          lastGeneratedPalletIds = palletIds.slice();
+          renderQrLabels(lastGeneratedPalletIds);
+          clearLocalCache(currentUser.role);
+          notify(`${msg} (${palletIds.length} ID Pallet tersimpan di QR ID Pallet)`);
+          loadData(null, { skipCache: true, immediate: true });
+        })
+        .catch(err => {
+          isSubmittingAction = false;
+          setButtonBusy("btnCreatePO", false);
+          notify(err && err.message ? err.message : String(err), true);
+        });
+    };
+
+    if (palletInput) {
+      const manualIds = palletInput.split(",").map(s => s.trim()).filter(Boolean);
+      savePoWithIds(manualIds.length ? manualIds : [palletInput]);
+      return;
+    }
+
+    callApi("apiGeneratePalletIds", { jumlah: qty, username: currentUser.username }, currentUser.role)
+      .then(res => {
+        const ids = (res && Array.isArray(res.ids)) ? res.ids : [];
+        if (!ids.length) {
+          isSubmittingAction = false;
+          setButtonBusy("btnCreatePO", false);
+          notify("Gagal membuat ID Pallet otomatis.", true);
+          return;
+        }
+        savePoWithIds(ids);
       })
-      .withFailureHandler(err => {
-        isSubmittingAction = false; setButtonBusy("btnCreatePO", false);
+      .catch(err => {
+        isSubmittingAction = false;
+        setButtonBusy("btnCreatePO", false);
         notify(err && err.message ? err.message : String(err), true);
-      })
-      .apiCreatePO({ docNo, items: [{ sku, palletId, lokasi }] }, currentUser.role);
+      });
   }
 
-  function submitCreateDO() {
+  function submitGenerateDO() {
     const docNo = document.getElementById("doDocNo").value.trim();
-    const idx = document.getElementById("doStockSelect").value;
-    const stock = (appData.stock || []).filter(s => toNum(s.QTY, 0) > 0);
-    const row = idx !== "" ? stock[Number(idx)] : null;
+    const storeName = document.getElementById("doStoreName").value.trim();
+    if (!docNo) { notify("No. Dokumen DO wajib diisi.", true); return; }
+    if (!storeName) { notify("Nama Toko wajib diisi.", true); return; }
 
-    if (!docNo || !row) { notify("Lengkapi No. DO dan pilih stok aktif.", true); return; }
-    if (!row.ID_PALLET) { notify("Stok terpilih belum memiliki ID_PALLET aktif di MASTER_PALLET.", true); return; }
+    const mergedMap = new Map();
+    document.querySelectorAll("#doLinesBody tr").forEach(tr => {
+      const sku = (tr.querySelector(".do-sku-select")?.value || "").trim();
+      const qty = Math.floor(toNum(tr.querySelector(".do-qty-input")?.value, 0));
+      if (!sku || qty <= 0) return;
+      mergedMap.set(sku, (mergedMap.get(sku) || 0) + qty);
+    });
+
+    const lines = Array.from(mergedMap.entries()).map(([sku, qty]) => ({ sku, qty }));
+    if (!lines.length) { notify("Isi minimal 1 baris SKU dengan Qty > 0.", true); return; }
 
     isSubmittingAction = true;
-    setButtonBusy("btnCreateDO", true, "Menyimpan...");
-    google.script.run
-      .withSuccessHandler(msg => {
-        isSubmittingAction = false; setButtonBusy("btnCreateDO", false);
+    setButtonBusy("btnGenerateDO", true, "Generating...");
+
+    callApi("apiCreateDO", { docNo, storeName, lines }, currentUser.role)
+      .then(res => {
+        isSubmittingAction = false;
+        setButtonBusy("btnGenerateDO", false);
         document.getElementById("doDocNo").value = "";
-        notify(msg); loadData();
+        document.getElementById("doStoreName").value = "";
+        initDoLinesEditor(true);
+        clearLocalCache(currentUser.role);
+        const msg = typeof res === "string" ? res : (res && res.message ? res.message : "DO FIFO/FEFO berhasil dibuat.");
+        notify(msg);
+        loadData(null, { skipCache: true, immediate: true });
       })
-      .withFailureHandler(err => {
-        isSubmittingAction = false; setButtonBusy("btnCreateDO", false);
+      .catch(err => {
+        isSubmittingAction = false;
+        setButtonBusy("btnGenerateDO", false);
         notify(err && err.message ? err.message : String(err), true);
-      })
-      .apiCreateDO({ docNo, items: [{ sku: row.SKU, palletId: row.ID_PALLET, lokasi: row.LOKASI }] }, currentUser.role);
+      });
   }
 
   function renderPoDoTables() {
@@ -932,59 +1381,103 @@
 
     document.getElementById("poTable").innerHTML =
       "<tr><th>No. PO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Status</th><th>Catatan</th></tr>" +
-      (poRows.length ? poRows.map(r => `<tr><td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td><td>${esc(r.status)}</td><td>${esc(r.note)}</td></tr>`).join("")
+      (poRows.length ? poRows.map(r => `<tr><td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td><td>${formatTaskStatus(r.status)}</td><td>${esc(r.note)}</td></tr>`).join("")
         : '<tr><td colspan="6">Belum ada data PO.</td></tr>');
 
     document.getElementById("doTable").innerHTML =
-      "<tr><th>No. DO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Status</th><th>Catatan</th></tr>" +
-      (doRows.length ? doRows.map(r => `<tr><td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td><td>${esc(r.status)}</td><td>${esc(r.note)}</td></tr>`).join("")
+      "<tr><th>No. DO</th><th>Nama Toko</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Status</th></tr>" +
+      (doRows.length ? doRows.map(r => `<tr><td>${esc(r.docNo)}</td><td>${esc(r.storeName || r.note || "-")}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td><td>${formatTaskStatus(r.status)}</td></tr>`).join("")
         : '<tr><td colspan="6">Belum ada data DO.</td></tr>');
   }
 
-  /* CHECKER TASKS */
+  /* CHECKER & OUTBOUND TASKS */
+  function formatTaskStatus(status) {
+    const st = String(status || "").toUpperCase();
+    if (st === "DONE" || st === "ACCEPTED") {
+      return '<span class="status-badge status-ok">DONE</span>';
+    }
+    return '<span class="status-badge status-warn">WAITING</span>';
+  }
+
+  function renderInboundTaskTable() {
+    const poRows = appData.poOrders || [];
+    const el = document.getElementById("inboundTaskTable");
+    if (!el) return;
+    el.innerHTML =
+      "<tr><th>No. PO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi Target</th><th>Status</th></tr>" +
+      (poRows.length ? poRows.map(r =>
+        `<tr><td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td><strong>${esc(r.palletId)}</strong></td><td>${esc(r.lokasi)}</td><td>${formatTaskStatus(r.status)}</td></tr>`
+      ).join("") : '<tr><td colspan="5">Belum ada tugas putaway.</td></tr>');
+  }
+
+  function renderOutboundTaskTable() {
+    const doRows = appData.doOrders || [];
+    const el = document.getElementById("outboundTaskTable");
+    if (!el) return;
+    el.innerHTML =
+      "<tr><th>NO DO</th><th>SKU</th><th>ID PALLET</th><th>LOKASI</th><th>NAMA TOKO</th><th>STATUS</th></tr>" +
+      (doRows.length ? doRows.map(r => {
+        const docNo = String(r.docNo || "");
+        const sku = String(r.sku || "");
+        const palletId = String(r.palletId || "");
+        const lokasi = String(r.lokasi || "");
+        const toko = String(r.storeName || r.note || "-");
+        return `<tr style="cursor:pointer;" onclick="fillOutboundFromTask('${esc(docNo)}','${esc(palletId)}','${esc(lokasi)}')">` +
+          `<td>${esc(docNo)}</td>` +
+          `<td>${esc(sku)}</td>` +
+          `<td><strong>${esc(palletId)}</strong></td>` +
+          `<td>${esc(lokasi)}</td>` +
+          `<td>${esc(toko)}</td>` +
+          `<td>${formatTaskStatus(r.status)}</td>` +
+        `</tr>`;
+      }).join("") : '<tr><td colspan="6">Belum ada tugas outbound (DO).</td></tr>');
+  }
+
+  function fillOutboundFromTask(docNo, palletId, lokasi) {
+    const docEl = document.getElementById("outDokumen");
+    const palEl = document.getElementById("outPalletId");
+    const locEl = document.getElementById("outLokasiScan");
+    if (docEl) docEl.value = docNo || "";
+    if (palEl) palEl.value = palletId || "";
+    if (locEl) locEl.value = lokasi || "";
+    validateOutboundScan();
+    notify(`Tugas ${docNo} dipilih (${palletId} @ ${lokasi}).`);
+  }
+
   function renderCheckerTasks() {
-    const pendingPo = (appData.poOrders || []).filter(r => r.status === "PENDING_PUTAWAY");
-    const pendingDo = (appData.doOrders || []).filter(r => r.status === "PENDING_PICKING");
+    const poRows = appData.poOrders || [];
+    const doRows = appData.doOrders || [];
 
     document.getElementById("putawayTaskTable").innerHTML =
-      "<tr><th>No. PO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Aksi</th></tr>" +
-      (pendingPo.length ? pendingPo.map(r =>
-        `<tr>
-          <td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td>
-          <td class="action-btns">
-            <button class="btn-ok" onclick="decidePutaway('${esc(r.docNo)}','${esc(r.sku)}','${esc(r.palletId)}','${esc(r.lokasi)}',true)">Accept</button>
-            <button class="btn-danger" onclick="decidePutaway('${esc(r.docNo)}','${esc(r.sku)}','${esc(r.palletId)}','${esc(r.lokasi)}',false)">Reject</button>
-          </td>
-        </tr>`
-      ).join("") : '<tr><td colspan="5">Tidak ada tugas putaway pending.</td></tr>');
+      "<tr><th>No. PO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Status</th></tr>" +
+      (poRows.length ? poRows.map(r =>
+        `<tr><td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td><strong>${esc(r.palletId)}</strong></td><td>${esc(r.lokasi)}</td><td>${formatTaskStatus(r.status)}</td></tr>`
+      ).join("") : '<tr><td colspan="5">Belum ada tugas putaway.</td></tr>');
 
     document.getElementById("pickingTaskTable").innerHTML =
-      "<tr><th>No. DO</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Aksi</th></tr>" +
-      (pendingDo.length ? pendingDo.map(r =>
-        `<tr>
-          <td>${esc(r.docNo)}</td><td>${esc(r.sku)}</td><td>${esc(r.palletId)}</td><td>${esc(r.lokasi)}</td>
-          <td class="action-btns">
-            <button class="btn-ok" onclick="decidePicking('${esc(r.docNo)}','${esc(r.sku)}','${esc(r.palletId)}','${esc(r.lokasi)}',true)">Accept</button>
-            <button class="btn-danger" onclick="decidePicking('${esc(r.docNo)}','${esc(r.sku)}','${esc(r.palletId)}','${esc(r.lokasi)}',false)">Reject</button>
-          </td>
-        </tr>`
-      ).join("") : '<tr><td colspan="5">Tidak ada tugas picking pending.</td></tr>');
+      "<tr><th>No. DO</th><th>Nama Toko</th><th>SKU</th><th>ID Pallet</th><th>Lokasi</th><th>Status</th></tr>" +
+      (doRows.length ? doRows.map(r =>
+        `<tr><td>${esc(r.docNo)}</td><td>${esc(r.storeName || r.note || "-")}</td><td>${esc(r.sku)}</td><td><strong>${esc(r.palletId)}</strong></td><td>${esc(r.lokasi)}</td><td>${formatTaskStatus(r.status)}</td></tr>`
+      ).join("") : '<tr><td colspan="6">Belum ada tugas picking.</td></tr>');
   }
 
-  function decidePutaway(docNo, sku, palletId, lokasi, accept) {
-    const note = accept ? "" : (prompt("Alasan reject putaway (opsional):") || "Tidak sesuai");
-    google.script.run
-      .withSuccessHandler(msg => { notify(msg); loadData(); })
-      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
-      .apiPutawayDecision({ docNo, sku, palletId, lokasi, accept, note }, currentUser.role);
-  }
+  /* QR FROM SERVER */
+  function renderQrFromServer() {
+    const pallets = Array.isArray(appData.pallets) ? appData.pallets : [];
+    const poPending = (appData.poOrders || []).filter(r => String(r.status || "").toUpperCase() === "PENDING_PUTAWAY");
 
-  function decidePicking(docNo, sku, palletId, lokasi, accept) {
-    const note = accept ? "" : (prompt("Alasan reject picking (opsional):") || "Tidak sesuai");
-    google.script.run
-      .withSuccessHandler(msg => { notify(msg); loadData(); })
-      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
-      .apiPickingDecision({ docNo, sku, palletId, lokasi, accept, note }, currentUser.role);
+    const availIds = pallets
+      .filter(p => String(p.STATUS || "").toUpperCase() === "AVAILABLE")
+      .map(p => String(p.ID_PALLET || "").trim())
+      .filter(Boolean);
+
+    const poIds = poPending.map(r => String(r.palletId || "").trim()).filter(Boolean);
+    const ids = (availIds.length ? availIds : poIds).slice(0, 100);
+
+    if (ids.length) {
+      lastGeneratedPalletIds = ids;
+      renderQrLabels(ids);
+    }
   }
 
   /* RENDER LAINNYA */
@@ -1075,8 +1568,8 @@
 
   function loadDashboard() {
     if (!currentUser || !getAllowedPages().includes("dashboard")) return;
-    google.script.run
-      .withSuccessHandler(d => {
+    callApi("apiDashboard", {}, currentUser.role)
+      .then(d => {
         latestDashboard = d || {};
         const totalCBM = toNum(d.totalCBM, 0), totalCapacity = toNum(d.totalCapacity, 0);
         const util = totalCapacity > 0 ? (totalCBM / totalCapacity) * 100 : toNum(d.utilization, 0);
@@ -1097,8 +1590,7 @@
         else { bar.style.background = "#1d4ed8"; badge.className = "status-badge status-ok"; badge.textContent = "Normal"; }
         drawMovementChart();
       })
-      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
-      .apiDashboard(currentUser.role);
+      .catch(err => notify(err && err.message ? err.message : String(err), true));
   }
 
   /* GRAFIK */
@@ -1144,24 +1636,25 @@
   function generateQrPallets() {
     const jumlah = Math.floor(toNum(document.getElementById("qrJumlah").value, 0));
     isSubmittingAction = true; setButtonBusy("btnGenQr", true, "Membuat QR...");
-    google.script.run
-      .withSuccessHandler(res => { isSubmittingAction = false; setButtonBusy("btnGenQr", false); lastGeneratedPalletIds = res.ids || []; renderQrLabels(lastGeneratedPalletIds); notify(res.message); })
-      .withFailureHandler(err => { isSubmittingAction = false; setButtonBusy("btnGenQr", false); notify(err && err.message ? err.message : String(err), true); })
-      .apiGeneratePalletIds({ jumlah, username: currentUser.username }, currentUser.role);
+    callApi("apiGeneratePalletIds", { jumlah, username: currentUser.username }, currentUser.role)
+      .then(res => { isSubmittingAction = false; setButtonBusy("btnGenQr", false); lastGeneratedPalletIds = res.ids || []; renderQrLabels(lastGeneratedPalletIds); clearLocalCache(currentUser.role); notify(res.message); loadData(null, { skipCache: true, immediate: true }); })
+      .catch(err => { isSubmittingAction = false; setButtonBusy("btnGenQr", false); notify(err && err.message ? err.message : String(err), true); });
   }
 
   function renderQrLabels(ids) {
     const grid = document.getElementById("qrLabelGrid");
     if (!ids || !ids.length) { grid.innerHTML = '<div class="qr-sub-text">Belum ada QR ID Pallet.</div>'; return; }
     grid.innerHTML = "";
+    const frag = document.createDocumentFragment();
     ids.forEach(id => {
       const card = document.createElement("div"); card.className = "qr-label-card";
       const box = document.createElement("div"); box.className = "qr-code-box";
       const info = document.createElement("div"); info.className = "qr-label-info";
-      info.innerHTML = `<div class="qr-id-text">${esc(id)}</div><div class="qr-sub-text">1 ID = 1 PCS • 4.5x8cm</div>`;
-      card.appendChild(box); card.appendChild(info); grid.appendChild(card);
+      info.innerHTML = `<div class="qr-id-text">${esc(id)}</div><div class="qr-sub-text">1 ID = 1 PCS &bull; 4.5x8cm</div>`;
+      card.appendChild(box); card.appendChild(info); frag.appendChild(card);
       new QRCode(box, { text: id, width: 112, height: 112 });
     });
+    grid.appendChild(frag);
   }
 
   async function connectBluetoothPrinter() {
@@ -1178,15 +1671,18 @@
     } catch (e) { statusEl.textContent = "Status Bluetooth: Gagal (" + e.message + ")."; }
   }
 
-  function printQrLabels() { if (!lastGeneratedPalletIds.length) { notify("Generate QR terlebih dahulu.", true); return; } window.print(); }
+  function printQrLabels() { if (!lastGeneratedPalletIds.length) { notify("Belum ada QR ID Pallet untuk dicetak.", true); return; } window.print(); }
 
   function openQrScanner(targetInputId, mode) {
     if (!window.Html5Qrcode) { notify("Library scanner QR belum termuat.", true); return; }
     document.getElementById("qrScannerModal").classList.remove("hidden");
     html5QrScanner = new Html5Qrcode("qrReader");
     html5QrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, txt => {
-      document.getElementById(targetInputId).value = String(txt || "").trim();
-      closeQrScanner(); onPalletScanned(targetInputId, mode);
+      const el = document.getElementById(targetInputId);
+      el.value = String(txt || "").trim();
+      closeQrScanner();
+      if (targetInputId === "mutPalletId") onMutasiPalletInput();
+      onPalletScanned(targetInputId, mode);
     }, () => {}).catch(() => { closeQrScanner(); notify("Kamera tidak dapat diakses.", true); });
   }
 
@@ -1196,49 +1692,207 @@
     else m.classList.add("hidden");
   }
 
+  function syncLokasiFromScan() {
+    const code = String(document.getElementById("inLokasiScan")?.value || "").trim();
+    const sel = document.getElementById("inLokasi");
+    if (sel && code) sel.value = code;
+  }
+
+  function onMutasiPalletInput() {
+    const pid = String(document.getElementById("mutPalletId")?.value || "").trim().toUpperCase();
+    const skuInput = document.getElementById("mutSKU");
+    const skuCodeInput = document.getElementById("mutSkuCode");
+    const asalSel = document.getElementById("mutAsal");
+    if (!skuInput || !skuCodeInput) return;
+
+    if (!pid) {
+      skuInput.value = "";
+      skuCodeInput.value = "";
+      return;
+    }
+
+    const found = palletMap.get(pid);
+    if (found) {
+      const sku = String(found.SKU || "").trim();
+      const nama = String(found.NAMA_BARANG || "").trim() || getItemName(sku);
+      skuCodeInput.value = sku;
+      skuInput.value = sku ? (nama && nama !== "-" ? `${sku} - ${nama}` : sku) : "";
+      if (asalSel && found.LOKASI) asalSel.value = String(found.LOKASI).trim();
+    }
+  }
+
+  function validateOutboundScan() {
+    const palletId = (document.getElementById("outPalletId")?.value || "").trim();
+    const scannedLoc = (document.getElementById("outLokasiScan")?.value || "").trim();
+    const infoEl = document.getElementById("outLokasiInfo");
+    const btn = document.getElementById("btnOutbound");
+
+    const doMatch = (appData.doOrders || []).find(r =>
+      String(r.status || "").toUpperCase() !== "DONE" &&
+      palletId && String(r.palletId || "").trim().toLowerCase() === palletId.toLowerCase()
+    );
+
+    if (doMatch && !document.getElementById("outDokumen").value.trim()) {
+      document.getElementById("outDokumen").value = doMatch.docNo;
+    }
+
+    if (!palletId || !scannedLoc) {
+      if (infoEl) infoEl.textContent = "Scan QR Barang dan QR Alamat untuk verifikasi kesesuaian.";
+      if (btn) btn.disabled = false;
+      return;
+    }
+
+    if (doMatch && String(doMatch.lokasi || "").trim().toLowerCase() !== scannedLoc.toLowerCase()) {
+      if (infoEl) infoEl.innerHTML = `<span style="color:#dc2626;font-weight:bold;">TIDAK SESUAI:</span> DO ${esc(doMatch.docNo)} mengarah ke lokasi <strong>${esc(doMatch.lokasi)}</strong>, bukan ${esc(scannedLoc)}.`;
+      if (btn) btn.disabled = true;
+      return;
+    }
+
+    const tokoLabel = doMatch && (doMatch.storeName || doMatch.note) ? ` (${esc(doMatch.storeName || doMatch.note)})` : "";
+    if (infoEl) infoEl.innerHTML = `<span style="color:#16a34a;font-weight:bold;">SESUAI:</span> Pallet ${esc(palletId)} &amp; Lokasi ${esc(scannedLoc)}${tokoLabel} siap checkout.`;
+    if (btn) btn.disabled = false;
+  }
+
   function onPalletScanned(inputId, mode) {
     const val = document.getElementById(inputId).value.trim();
     if (!val || !currentUser) return;
-    google.script.run
-      .withSuccessHandler(rec => {
-        if (mode === "OUTBOUND") { if (rec.sku) { document.getElementById("outSKU").value = rec.sku; updateOutboundLocations(); } if (rec.lokasi) document.getElementById("outLokasi").value = rec.lokasi; }
-        if (mode === "MUTASI") { if (rec.sku) document.getElementById("mutSKU").value = rec.sku; if (rec.lokasi) document.getElementById("mutAsal").value = rec.lokasi; }
+
+    if (mode === "LOKASI") {
+      const sel = document.getElementById("inLokasi");
+      if (sel) sel.value = val;
+      notify("QR Alamat terbaca: " + val);
+      return;
+    }
+
+    if (mode === "OUT_LOKASI") {
+      validateOutboundScan();
+      notify("QR Alamat terbaca: " + val);
+      return;
+    }
+
+    callApi("apiLookupPallet", { palletId: val, mode }, currentUser.role)
+      .then(rec => {
+        if (mode === "INBOUND") {
+          if (rec.sku) document.getElementById("inSKU").value = rec.sku;
+          const poMatch = (appData.poOrders || []).find(r => String(r.palletId || "").trim() === rec.idPallet);
+          if (poMatch) {
+            if (poMatch.docNo) document.getElementById("inDokumen").value = poMatch.docNo;
+            if (poMatch.lokasi && !document.getElementById("inLokasiScan").value.trim()) {
+              document.getElementById("inLokasiScan").value = poMatch.lokasi;
+              document.getElementById("inLokasi").value = poMatch.lokasi;
+            }
+          }
+        }
+        if (mode === "OUTBOUND") {
+          const doMatch = (appData.doOrders || []).find(r =>
+            String(r.status || "").toUpperCase() !== "DONE" &&
+            String(r.palletId || "").trim().toLowerCase() === String(rec.idPallet || "").toLowerCase()
+          );
+          if (doMatch && doMatch.docNo) document.getElementById("outDokumen").value = doMatch.docNo;
+          if (doMatch && doMatch.lokasi && !document.getElementById("outLokasiScan").value.trim()) {
+            document.getElementById("outLokasiScan").value = doMatch.lokasi;
+          }
+          validateOutboundScan();
+        }
+        if (mode === "MUTASI") {
+          const sku = String(rec.sku || "").trim();
+          const nama = String(rec.namaBarang || "").trim() || getItemName(sku);
+          document.getElementById("mutSkuCode").value = sku;
+          document.getElementById("mutSKU").value = sku ? (nama && nama !== "-" ? `${sku} - ${nama}` : sku) : "";
+          if (rec.lokasi) document.getElementById("mutAsal").value = rec.lokasi;
+        }
         notify(`Pallet valid (${rec.idPallet}).`);
       })
-      .withFailureHandler(err => notify(err && err.message ? err.message : String(err), true))
-      .apiLookupPallet(val, mode, currentUser.role);
+      .catch(err => notify(err && err.message ? err.message : String(err), true));
   }
 
   function addItem() {
     const data = { sku: sku.value.trim(), nama: nama.value.trim(), satuan: satuan.value, panjang: toNum(panjang.value, NaN), lebar: toNum(lebar.value, NaN), tinggi: toNum(tinggi.value, NaN) };
-    google.script.run.withSuccessHandler(m => { sku.value = nama.value = panjang.value = lebar.value = tinggi.value = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true)).apiAddItem(data, currentUser.role);
+    callApi("apiAddItem", data, currentUser.role)
+      .then(m => { sku.value = nama.value = panjang.value = lebar.value = tinggi.value = ""; clearLocalCache(currentUser.role); notify(m); loadData(null, { skipCache: true, immediate: true }); })
+      .catch(e => notify(e && e.message ? e.message : String(e), true));
   }
 
   function addLocation() {
     const data = { kode: kodeLokasi.value.trim(), nama: namaLokasi.value.trim(), kapasitas: toNum(kapasitas.value, NaN) };
-    google.script.run.withSuccessHandler(m => { kodeLokasi.value = namaLokasi.value = kapasitas.value = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true)).apiAddLocation(data, currentUser.role);
-  }
-
-  function suggestLocation() {
-    google.script.run.withSuccessHandler(list => {
-      inLokasi.innerHTML = '<option value="">Pilih Lokasi</option>' + (list || []).map(l => `<option value="${esc(l.kode)}">${esc(l.kode)} - Sisa ${fmtNum(l.tersedia, 3)} CBM</option>`).join("");
-      suggestions.textContent = list && list.length ? "Lokasi tersedia: " + list.map(x => x.kode).join(", ") : "Tidak ada lokasi cukup.";
-    }).withFailureHandler(e => notify(e.message, true)).apiSuggestPutaway(inSKU.value, 1, currentUser.role);
+    callApi("apiAddLocation", data, currentUser.role)
+      .then(m => { kodeLokasi.value = namaLokasi.value = kapasitas.value = ""; clearLocalCache(currentUser.role); notify(m); loadData(null, { skipCache: true, immediate: true }); })
+      .catch(e => notify(e && e.message ? e.message : String(e), true));
   }
 
   function submitInbound() {
-    google.script.run.withSuccessHandler(m => { inDokumen.value = inPalletId.value = ""; suggestions.textContent = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true))
-      .apiInbound({ dokumen: inDokumen.value, idPallet: inPalletId.value.trim(), sku: inSKU.value, lokasi: inLokasi.value, qty: 1 }, currentUser.role);
+    const lokasiFinal = String(document.getElementById("inLokasiScan").value || "").trim() || String(document.getElementById("inLokasi").value || "").trim();
+    const palletFinal = String(document.getElementById("inPalletId").value || "").trim();
+    const skuFinal = String(document.getElementById("inSKU").value || "").trim();
+    const docFinal = String(document.getElementById("inDokumen").value || "").trim();
+
+    if (!palletFinal) { notify("Scan atau isi QR Barang (ID Pallet) terlebih dahulu.", true); return; }
+    if (!lokasiFinal) { notify("Scan atau isi QR Alamat (Lokasi Putaway) terlebih dahulu.", true); return; }
+
+    setButtonBusy("btnInbound", true, "Memproses...");
+    callApi("apiInbound", { dokumen: docFinal, idPallet: palletFinal, sku: skuFinal, lokasi: lokasiFinal, qty: 1 }, currentUser.role)
+      .then(m => {
+        setButtonBusy("btnInbound", false);
+        document.getElementById("inDokumen").value = "";
+        document.getElementById("inPalletId").value = "";
+        document.getElementById("inLokasiScan").value = "";
+        clearLocalCache(currentUser.role);
+        notify(m);
+        loadData(null, { skipCache: true, immediate: true });
+      })
+      .catch(e => {
+        setButtonBusy("btnInbound", false);
+        notify(e && e.message ? e.message : String(e), true);
+      });
   }
 
   function submitOutbound() {
-    google.script.run.withSuccessHandler(m => { outDokumen.value = outPalletId.value = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true))
-      .apiOutbound({ dokumen: outDokumen.value, idPallet: outPalletId.value.trim(), sku: outSKU.value, lokasi: outLokasi.value, qty: 1 }, currentUser.role);
+    const palletFinal = String(document.getElementById("outPalletId").value || "").trim();
+    const lokasiFinal = String(document.getElementById("outLokasiScan").value || "").trim();
+    const docFinal = String(document.getElementById("outDokumen").value || "").trim();
+
+    if (!palletFinal) { notify("Scan QR Barang (ID Pallet) terlebih dahulu.", true); return; }
+    if (!lokasiFinal) { notify("Scan QR Alamat (Lokasi) terlebih dahulu.", true); return; }
+
+    setButtonBusy("btnOutbound", true, "Checkout...");
+    callApi("apiOutbound", { dokumen: docFinal, idPallet: palletFinal, lokasi: lokasiFinal, qty: 1 }, currentUser.role)
+      .then(m => {
+        setButtonBusy("btnOutbound", false);
+        document.getElementById("outDokumen").value = "";
+        document.getElementById("outPalletId").value = "";
+        document.getElementById("outLokasiScan").value = "";
+        validateOutboundScan();
+        clearLocalCache(currentUser.role);
+        notify(m);
+        loadData(null, { skipCache: true, immediate: true });
+      })
+      .catch(e => {
+        setButtonBusy("btnOutbound", false);
+        notify(e && e.message ? e.message : String(e), true);
+      });
   }
 
   function submitTransfer() {
-    google.script.run.withSuccessHandler(m => { mutDokumen.value = mutPalletId.value = ""; notify(m); loadData(); }).withFailureHandler(e => notify(e.message, true))
-      .apiTransfer({ dokumen: mutDokumen.value, idPallet: mutPalletId.value.trim(), sku: mutSKU.value, asal: mutAsal.value, tujuan: mutTujuan.value, qty: 1 }, currentUser.role);
+    const palletId = document.getElementById("mutPalletId").value.trim();
+    const sku = (document.getElementById("mutSkuCode").value || document.getElementById("mutSKU").value.split(" - ")[0] || "").trim();
+    if (!palletId) { notify("Scan atau isi QR ID Pallet terlebih dahulu.", true); return; }
+    if (!sku) { notify("SKU belum terdeteksi dari Pallet ID. Scan/ketik Pallet ID yang valid.", true); return; }
+
+    setButtonBusy("btnTransfer", true, "Memproses...");
+    callApi("apiTransfer", { dokumen: "", idPallet: palletId, sku: sku, asal: mutAsal.value, tujuan: mutTujuan.value, qty: 1 }, currentUser.role)
+      .then(m => {
+        setButtonBusy("btnTransfer", false);
+        document.getElementById("mutPalletId").value = "";
+        document.getElementById("mutSKU").value = "";
+        document.getElementById("mutSkuCode").value = "";
+        clearLocalCache(currentUser.role);
+        notify(m);
+        loadData(null, { skipCache: true, immediate: true });
+      })
+      .catch(e => {
+        setButtonBusy("btnTransfer", false);
+        notify(e && e.message ? e.message : String(e), true);
+      });
   }
 
   function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
