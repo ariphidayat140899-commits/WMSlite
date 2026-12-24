@@ -334,13 +334,15 @@
         <div class="form-grid">
           <div><label>No. Dokumen DO</label><input id="doDocNo" placeholder="Contoh: DO-2026-001"></div>
           <div>
-            <label for="doStoreName">Nama Toko</label>
-            <select id="doStoreName"><option value="">Pilih Toko</option></select>
+            <label for="doStoreName">Nama Toko (Ketik / Pilih)</label>
+            <input id="doStoreName" list="storeDatalist" placeholder="Ketik atau pilih toko..." autocomplete="off">
+            <datalist id="storeDatalist"></datalist>
           </div>
         </div>
+        <datalist id="skuDatalist"></datalist>
         <div class="table-wrap" style="margin-bottom:10px;">
           <table id="doLinesTable" style="min-width:420px;">
-            <thead><tr><th style="width:52px;">#</th><th>SKU Barang</th><th style="width:110px;">Qty</th><th style="width:72px;">Aksi</th></tr></thead>
+            <thead><tr><th style="width:52px;">#</th><th>SKU Barang (Ketik / Pilih)</th><th style="width:110px;">Qty</th><th style="width:72px;">Aksi</th></tr></thead>
             <tbody id="doLinesBody"></tbody>
           </table>
         </div>
@@ -504,7 +506,7 @@
     visitor: ["dashboard", "stock"]
   };
 
-  const DO_INITIAL_ROWS = 10, CACHE_TTL_MS = 60000;
+  const DO_INITIAL_ROWS = 3, CACHE_TTL_MS = 60000;
   let currentUser = null, currentPage = null, appData = {}, latestDashboard = {}, itemNameMap = new Map(), palletMap = new Map();
   let currentTimeframe = "harian", currentTrxFilter = "ALL", isSubmittingAction = false, isRefreshingBackend = false;
   let loadDataTimer = null, isLoadingData = false, pendingLoadCallbacks = [], skipCacheNextLoad = false;
@@ -806,16 +808,21 @@
 
   function getItemName(sku) { return itemNameMap.get(String(sku || "").trim().toUpperCase())?.nama || "-"; }
   function getItemCbmUnit(sku) { return itemNameMap.get(String(sku || "").trim().toUpperCase())?.cbm || 0; }
-  function buildSkuOptionsHtml(selectedVal) { return '<option value="">Pilih SKU</option>' + (appData.items || []).map(i => `<option value="${esc(i.SKU)}"${String(i.SKU) === String(selectedVal) ? " selected" : ""}>${esc(i.SKU)} - ${esc(i.NAMA_BARANG)}</option>`).join(""); }
+  function extractSkuCode(rawVal) {
+    const s = String(rawVal || "").trim();
+    if (!s) return "";
+    const code = s.split(" - ")[0].trim().toUpperCase();
+    const exists = (appData.items || []).some(i => String(i.SKU || "").trim().toUpperCase() === code);
+    return exists ? code : "";
+  }
   function initDoLinesEditor(resetRows) {
     const tbody = document.getElementById("doLinesBody"); if (!tbody) return;
     if (resetRows || tbody.children.length === 0) { tbody.innerHTML = ""; for (let i = 0; i < DO_INITIAL_ROWS; i++) addDoLineRow(); }
-    else tbody.querySelectorAll(".do-sku-select").forEach(sel => { const cur = sel.value; sel.innerHTML = buildSkuOptionsHtml(cur); });
   }
   function addDoLineRow() {
     const tbody = document.getElementById("doLinesBody"); if (!tbody) return;
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td class="do-row-num"></td><td><select class="do-sku-select">${buildSkuOptionsHtml("")}</select></td><td><input class="do-qty-input" type="number" min="1" placeholder="0" style="margin:0;padding:8px;"></td><td><button type="button" class="btn-danger" onclick="removeDoLineRow(this)">Hapus</button></td>`;
+    tr.innerHTML = `<td class="do-row-num"></td><td><input class="do-sku-input" list="skuDatalist" placeholder="Ketik SKU atau nama barang..." autocomplete="off" style="margin:0;padding:8px;"></td><td><input class="do-qty-input" type="number" min="1" placeholder="0" style="margin:0;padding:8px;"></td><td><button type="button" class="btn-danger" onclick="removeDoLineRow(this)">Hapus</button></td>`;
     tbody.appendChild(tr); renumberDoLines();
   }
   function removeDoLineRow(btn) { const tbody = document.getElementById("doLinesBody"); if (!tbody || tbody.children.length <= 1) return; btn.closest("tr").remove(); renumberDoLines(); }
@@ -831,13 +838,12 @@
   function fillDropdowns() {
     const items = appData.items || [], locations = appData.locations || [];
     ["inSKU", "poSku"].forEach(id => { const el = document.getElementById(id); if (!el) return; const prev = el.value; el.innerHTML = '<option value="">Pilih SKU</option>' + items.map(i => `<option value="${esc(i.SKU)}">${esc(i.SKU)} - ${esc(i.NAMA_BARANG)}</option>`).join(""); if (prev) el.value = prev; });
+    const skuDl = document.getElementById("skuDatalist");
+    if (skuDl) skuDl.innerHTML = items.map(i => `<option value="${esc(i.SKU)} - ${esc(i.NAMA_BARANG)}"></option>`).join("");
     ["inLokasi", "mutAsal", "mutTujuan", "poLokasi"].forEach(id => { const el = document.getElementById(id); if (!el) return; const prev = el.value; el.innerHTML = '<option value="">Pilih Lokasi</option>' + locations.map(l => `<option value="${esc(l.KODE_LOKASI)}">${esc(l.KODE_LOKASI)} - ${esc(l.NAMA_LOKASI)}</option>`).join(""); if (prev) el.value = prev; });
-    const storeSel = document.getElementById("doStoreName");
-    if (storeSel) {
-      const prevStore = storeSel.value; const stores = getStoreOptionsList();
-      storeSel.innerHTML = '<option value="">Pilih Toko</option>' + stores.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
-      if (prevStore && stores.includes(prevStore)) storeSel.value = prevStore;
-    }
+    const stores = getStoreOptionsList();
+    const storeDl = document.getElementById("storeDatalist");
+    if (storeDl) storeDl.innerHTML = stores.map(name => `<option value="${esc(name)}"></option>`).join("");
     initDoLinesEditor(false);
   }
 
@@ -898,13 +904,26 @@
   }
 
   function submitGenerateDO() {
-    const docNo = normalizeDocNo(document.getElementById("doDocNo").value), storeName = document.getElementById("doStoreName").value.trim();
-    if (!docNo || !storeName) { notify("No. DO dan Nama Toko wajib diisi.", true); return; }
+    const docNo = normalizeDocNo(document.getElementById("doDocNo").value);
+    const storeRaw = document.getElementById("doStoreName").value.trim();
+    const stores = getStoreOptionsList();
+    const matchedStore = stores.find(s => s.toLowerCase() === storeRaw.toLowerCase()) || "";
+    if (!docNo || !storeRaw) { notify("No. DO dan Nama Toko wajib diisi.", true); return; }
+    if (stores.length && !matchedStore) { notify("Nama Toko harus sesuai Master Toko (pilih dari saran).", true); return; }
+    const storeName = matchedStore || storeRaw;
+
     const mergedMap = new Map();
-    document.querySelectorAll("#doLinesBody tr").forEach(tr => {
-      const sku = (tr.querySelector(".do-sku-select")?.value || "").trim(), qty = Math.floor(toNum(tr.querySelector(".do-qty-input")?.value, 0));
-      if (sku && qty > 0) mergedMap.set(sku, (mergedMap.get(sku) || 0) + qty);
+    const invalidRows = [];
+    document.querySelectorAll("#doLinesBody tr").forEach((tr, idx) => {
+      const rawSku = tr.querySelector(".do-sku-input")?.value || tr.querySelector(".do-sku-select")?.value || "";
+      const qty = Math.floor(toNum(tr.querySelector(".do-qty-input")?.value, 0));
+      if (!rawSku.trim() && qty <= 0) return;
+      const sku = extractSkuCode(rawSku);
+      if (!sku) { invalidRows.push(idx + 1); return; }
+      if (qty > 0) mergedMap.set(sku, (mergedMap.get(sku) || 0) + qty);
     });
+    if (invalidRows.length) { notify(`SKU tidak dikenali pada baris: ${invalidRows.join(", ")}. Pilih dari saran daftar.`, true); return; }
+
     const lines = Array.from(mergedMap.entries()).map(([sku, qty]) => ({ sku, qty, nilaiUnit: getItemNilaiUnit(sku) }));
     if (!lines.length) { notify("Isi minimal 1 baris SKU dengan Qty > 0.", true); return; }
     isSubmittingAction = true; setButtonBusy("btnGenerateDO", true, "Generating...");
