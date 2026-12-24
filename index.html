@@ -733,7 +733,6 @@
   function fmtNum(val, decimals = 3) { return toNum(val, 0).toFixed(decimals); }
   function formatIDR(val) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Math.round(toNum(val, 0))); }
 
-  // Deteksi apakah nilai harga di backend terkena pergeseran kolom (misal berisi "AKTIF" / non-angka)
   function extractNilaiUnitSafe(row) {
     if (!row || typeof row !== "object") return { value: 0, shifted: false };
     const candidates = [row.NILAI_UNIT, row.NILAI_BARANG, row.NILAI_PCS, row.HARGA_UNIT, row.HARGA_SATUAN, row.nilai_unit, row.nilaiBarang];
@@ -1043,14 +1042,13 @@
 
   function renderItems() {
     document.getElementById("itemTable").innerHTML =
-      "<tr><th>SKU</th><th>Nama</th><th>CBM/Unit</th><th>Nilai / PCS</th><th>Nilai / CBM</th><th>Integritas</th></tr>" +
+      "<tr><th>SKU</th><th>Nama</th><th>CBM/Unit</th><th>Nilai / PCS</th><th>Integritas</th></tr>" +
       (appData.items || []).map(i => {
         const cbm = toNum(i.CBM_UNIT, 0);
         const ext = extractNilaiUnitSafe(i);
         const nilaiUnit = ext.shifted ? 0 : ext.value;
-        const nilaiPerCbm = cbm > 0 ? nilaiUnit / cbm : 0;
         const badge = ext.shifted ? '<span class="status-badge status-full">PERIKSA DATA</span>' : '<span class="status-badge status-ok">OK</span>';
-        return `<tr><td>${esc(i.SKU)}</td><td>${esc(i.NAMA_BARANG)}</td><td>${fmtNum(cbm, 6)}</td><td>${formatIDR(nilaiUnit)}</td><td>${cbm > 0 ? formatIDR(nilaiPerCbm) : "-"}</td><td>${badge}</td></tr>`;
+        return `<tr><td>${esc(i.SKU)}</td><td>${esc(i.NAMA_BARANG)}</td><td>${fmtNum(cbm, 6)}</td><td>${formatIDR(nilaiUnit)}</td><td>${badge}</td></tr>`;
       }).join("");
   }
 
