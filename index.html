@@ -511,6 +511,7 @@
   let currentTimeframe = "harian", currentTrxFilter = "ALL", isSubmittingAction = false, isRefreshingBackend = false;
   let loadDataTimer = null, isLoadingData = false, pendingLoadCallbacks = [], skipCacheNextLoad = false;
   let html5QrScanner = null, btDevice = null, btWriteChar = null, lastGeneratedPalletIds = [];
+  const tmsInFlightDocs = new Set();
 
   function normalizeDocNo(val) {
     const s = String(val || "").trim().toUpperCase().replace(/\s+/g, "-");
@@ -728,6 +729,7 @@
   function logout() {
     closeQrScanner();
     if (currentUser?.role) clearLocalCache(currentUser.role);
+    tmsInFlightDocs.clear();
     currentUser = null; currentPage = null; appData = {}; latestDashboard = {}; itemNameMap = new Map(); palletMap = new Map();
     document.getElementById("loginPassword").value = ""; document.getElementById("message").textContent = "";
     document.getElementById("appShell").classList.add("hidden"); document.getElementById("loginScreen").classList.remove("hidden");
@@ -988,20 +990,40 @@
     const el = document.getElementById("tmsReadyTable"); if (!el) return;
     const rows = getReadyTmsGroups();
     el.innerHTML = "<tr><th>No. DO</th><th>Nama Customer</th><th>Pallet (DONE)</th><th>Total CBM</th><th>Total Price</th><th>Handoff TMS</th></tr>" +
-      (rows.length ? rows.map(g => `<tr><td><strong>${esc(g.docNo)}</strong></td><td>${esc(g.customerName)}</td><td>${g.palletCount}</td><td>${fmtNum(g.totalCbm, 4)}</td><td>${formatIDR(g.totalPrice)}</td><td>${g.sent ? '<span class="status-badge status-ok">SENT_TO_TMS</span>' : `<button type="button" class="btn-tms" onclick="pushGroupToTms('${esc(g.docNo)}', true)">Kirim ke TMS</button>`}</td></tr>`).join("") : '<tr><td colspan="6">Belum ada DO berstatus DONE.</td></tr>');
+      (rows.length ? rows.map(g => {
+        const docKey = normalizeDocNo(g.docNo);
+        const busy = tmsInFlightDocs.has(docKey);
+        const actionHtml = g.sent
+          ? '<span class="status-badge status-ok">SENT_TO_TMS</span>'
+          : `<button type="button" class="btn-tms" data-tms-doc="${esc(docKey)}" ${busy ? "disabled" : ""} onclick="pushGroupToTms('${esc(g.docNo)}', false)">${busy ? "Mengirim..." : "Kirim ke TMS"}</button>`;
+        return `<tr><td><strong>${esc(g.docNo)}</strong></td><td>${esc(g.customerName)}</td><td>${g.palletCount}</td><td>${fmtNum(g.totalCbm, 4)}</td><td>${formatIDR(g.totalPrice)}</td><td>${actionHtml}</td></tr>`;
+      }).join("") : '<tr><td colspan="6">Belum ada DO berstatus DONE.</td></tr>');
   }
-  function pushGroupToTms(docNo, openAfter) {
-    const g = getReadyTmsGroups().find(x => normalizeDocNo(x.docNo) === normalizeDocNo(docNo));
+  function pushGroupToTms(docNo, openAfter = false) {
+    const docKey = normalizeDocNo(docNo);
+    if (!docKey || tmsInFlightDocs.has(docKey)) return;
+
+    const g = getReadyTmsGroups().find(x => normalizeDocNo(x.docNo) === docKey);
     if (!g) { notify("DO tidak ditemukan atau belum DONE.", true); return; }
+    if (g.sent) { notify(`DO ${g.docNo} sudah berstatus SENT_TO_TMS.`); return; }
+
+    tmsInFlightDocs.add(docKey);
+    document.querySelectorAll(`button[data-tms-doc="${CSS.escape(docKey)}"]`).forEach(btn => {
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+    });
+
     const payload = { docNo: g.docNo, customerName: g.customerName, totalPrice: Math.round(g.totalPrice), totalCbm: Number(g.totalCbm.toFixed(6)), palletCount: g.palletCount, source: "WMS" };
     callApi("apiPushToTms", payload, currentUser.role).then(() => {
-      clearLocalCache(currentUser.role); notify(`DO ${g.docNo} terkirim ke antrean TMS (SENT_TO_TMS).`);
+      clearLocalCache(currentUser.role);
+      notify(`DO ${g.docNo} terkirim ke antrean TMS (SENT_TO_TMS).`);
       loadData(null, { skipCache: true, immediate: true });
-      if (openAfter && window.WMS_CONFIG?.tmsUrl) {
-        const q = new URLSearchParams({ wmsDoc: g.docNo, customer: g.customerName, totalPrice: String(payload.totalPrice) });
-        window.open(window.WMS_CONFIG.tmsUrl + "?" + q.toString(), "_blank", "noopener");
-      }
-    }).catch(e => notify(e?.message || String(e), true));
+    }).catch(e => {
+      notify(e?.message || String(e), true);
+    }).finally(() => {
+      tmsInFlightDocs.delete(docKey);
+      renderTmsReadyTable();
+    });
   }
 
   function renderQrFromServer() {
@@ -1192,7 +1214,10 @@
       loadData(() => {
         if (docFinal) {
           const remaining = (appData.doOrders || []).filter(r => normalizeDocNo(r.docNo) === docFinal && !isTaskDone(r.status));
-          if (remaining.length === 0) pushGroupToTms(docFinal, false);
+          const grp = getReadyTmsGroups().find(x => normalizeDocNo(x.docNo) === docFinal);
+          if (remaining.length === 0 && grp && !grp.sent && !tmsInFlightDocs.has(docFinal)) {
+            pushGroupToTms(docFinal, false);
+          }
         }
       }, { skipCache: true, immediate: true });
     }).catch(e => { setButtonBusy("btnOutbound", false); notify(e?.message || String(e), true); });
